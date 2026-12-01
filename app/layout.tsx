@@ -23,6 +23,8 @@ const isDemo = process.env.DEMO_BUILD === "1"
 export const metadata: Metadata = {
   title: { default: "HomeHelp: book verified home pros in Canada", template: "%s · HomeHelp" },
   description: "Compare verified plumbers, electricians, cleaners and handymen near you and book instantly.",
+  authors: [{ name: "Softdap" }],
+  creator: "Softdap",
   // The public demo must never compete with the template's page on shadcnstore.com.
   robots: isDemo ? { index: false, follow: true } : undefined,
 }
@@ -39,6 +41,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning className={cn("antialiased", hanken.variable, bricolage.variable, mono.variable, "font-sans")}>
       <head>
         <CustomizerScript theme={THEME} />
+        {/* Brand preview chosen in Admin; runs before paint so there is no colour flash. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var b=localStorage.getItem("homehelp-brand");if(b)document.documentElement.dataset.brand=b}catch(e){}` }} />
       </head>
       <body>
         <ThemeProvider defaultTheme="light">

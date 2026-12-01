@@ -44,7 +44,12 @@ export default function SiteLayout({
       <main className="flex-1">{children}</main>
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} HomeHelp Canada. Prices in CAD.</p>
+          <div className="flex flex-col gap-1">
+            <p>© {new Date().getFullYear()} HomeHelp Canada. Prices in CAD.</p>
+            <p>
+              Designed &amp; developed by <span className="font-semibold text-foreground">Softdap</span>
+            </p>
+          </div>
           <div className="flex gap-4">
             <Link href="/provider" className="hover:text-foreground">
               Provider dashboard

@@ -197,3 +197,57 @@
     display: none;
   }
 }
+
+/*
+ * Brand preview palettes (Admin → Brand colour). Green is the default above;
+ * these swap only the brand tokens, so layouts and neutrals stay the same.
+ * Selector specificity: :root[data-brand] beats .dark, so each dark variant is :root[data-brand].dark.
+ */
+:root[data-brand="red"] {
+  --primary: oklch(0.53 0.2 27);
+  --accent: oklch(0.96 0.02 25);
+  --accent-foreground: oklch(0.42 0.15 27);
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --chart-1: var(--primary);
+}
+:root[data-brand="red"].dark {
+  --primary: oklch(0.72 0.16 25);
+  --primary-foreground: oklch(0.17 0.04 25);
+  --accent: oklch(0.28 0.05 25);
+  --accent-foreground: oklch(0.88 0.07 25);
+  --sidebar-primary-foreground: oklch(0.17 0.04 25);
+}
+:root[data-brand="indigo"] {
+  --primary: oklch(0.45 0.18 277);
+  --accent: oklch(0.955 0.025 277);
+  --accent-foreground: oklch(0.38 0.15 277);
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --chart-1: var(--primary);
+}
+:root[data-brand="indigo"].dark {
+  --primary: oklch(0.74 0.13 277);
+  --primary-foreground: oklch(0.17 0.04 277);
+  --accent: oklch(0.28 0.06 277);
+  --accent-foreground: oklch(0.88 0.07 277);
+  --sidebar-primary-foreground: oklch(0.17 0.04 277);
+}
+:root[data-brand="teal"] {
+  --primary: oklch(0.49 0.09 205);
+  --accent: oklch(0.955 0.025 200);
+  --accent-foreground: oklch(0.37 0.08 205);
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --chart-1: var(--primary);
+}
+:root[data-brand="teal"].dark {
+  --primary: oklch(0.76 0.11 200);
+  --primary-foreground: oklch(0.17 0.03 200);
+  --accent: oklch(0.28 0.04 200);
+  --accent-foreground: oklch(0.88 0.06 200);
+  --sidebar-primary-foreground: oklch(0.17 0.03 200);
+}

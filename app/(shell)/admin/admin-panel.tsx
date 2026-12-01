@@ -7,6 +7,7 @@ import {
   UrgentBadge,
   VerificationBadge,
 } from "@/components/hs/bits"
+import { BrandPicker } from "@/components/hs/brand-picker"
 import { SkeletonRows } from "@/components/hs/skeleton-rows"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -78,6 +79,8 @@ export function AdminPanel() {
           </div>
         ))}
       </div>
+
+      <BrandPicker />
 
       <Tabs defaultValue="providers">
         <TabsList>
