@@ -6,7 +6,7 @@ On-demand home services marketplace for Canada: customer booking, provider dashb
 
 - Run: `pnpm install` then `pnpm dev` and open http://localhost:3000
 - Pages: `/` (search), `/search`, `/providers/[id]`, `/provider`, `/admin`
-- Brand preview: Admin panel → "Brand colour" (saved per browser; customers see green by default)
+- Brand colour: palette dropdown next to the light/dark icon (saved per browser; green by default)
 - Our code: `app/(site)`, `app/(shell)/provider`, `app/(shell)/admin`, `components/hs`, `lib/hs-*.ts`
 
 Built on [Chronicle by ShadcnStore](https://github.com/shadcnstore/shadcn-dashboard-landing-template) (MIT, see LICENSE).

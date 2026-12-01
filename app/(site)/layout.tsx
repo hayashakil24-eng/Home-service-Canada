@@ -1,6 +1,7 @@
 import { HouseIcon } from "lucide-react"
 import Link from "next/link"
 
+import { BrandMenu } from "@/components/hs/brand-picker"
 import { ModeToggle } from "@/kit/shell/mode-toggle"
 
 export default function SiteLayout({
@@ -37,6 +38,7 @@ export default function SiteLayout({
             >
               Admin
             </Link>
+            <BrandMenu />
             <ModeToggle />
           </nav>
         </div>

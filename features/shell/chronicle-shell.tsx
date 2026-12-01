@@ -16,6 +16,7 @@ import {
   type CommandAction,
   type CommandSearchResult,
 } from "@/kit/command/command-menu"
+import { BrandMenu } from "@/components/hs/brand-picker"
 import { AppShell } from "@/kit/shell/app-shell"
 import { ShortcutsProvider, useShortcutsHelp } from "@/kit/shortcuts/shortcuts"
 import { formatHour, SERVICES } from "@/lib/hs-data"
@@ -122,7 +123,7 @@ export function ChronicleShell({ children }: { children: React.ReactNode }) {
       ]}
     >
       <Commands>
-        <AppShell config={SITE} badges={{}}>{children}</AppShell>
+        <AppShell config={SITE} badges={{}} actions={<BrandMenu />}>{children}</AppShell>
       </Commands>
     </ShortcutsProvider>
   )
