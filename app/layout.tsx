@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
+import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 
 import "./globals.css"
@@ -15,6 +15,7 @@ import { QueryProvider } from "@/kit/data/query-provider"
 import { cn } from "@/lib/utils"
 
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" })
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-bricolage" })
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" })
 
 const isDemo = process.env.DEMO_BUILD === "1"
@@ -28,14 +29,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#10141c" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfdfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1513" },
   ],
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("antialiased", hanken.variable, mono.variable, "font-sans")}>
+    <html lang="en" suppressHydrationWarning className={cn("antialiased", hanken.variable, bricolage.variable, mono.variable, "font-sans")}>
       <head>
         <CustomizerScript theme={THEME} />
       </head>

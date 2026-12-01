@@ -210,7 +210,7 @@ export function ProviderDetail({ id }: { id: string }) {
           <div className="mt-10 flex items-center justify-between gap-4 rounded-xl border p-4">
             <div>
               <p className="flex items-center gap-1.5 font-semibold">
-                <ZapIcon className="size-4 text-destructive" aria-hidden />{" "}
+                <ZapIcon className="size-4 text-urgent" aria-hidden />{" "}
                 Same-Day Urgent
               </p>
               <p className="text-sm text-muted-foreground">

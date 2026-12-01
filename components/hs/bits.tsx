@@ -63,7 +63,7 @@ export function VerificationBadge({ value }: { value: Verification }) {
 export function Stars({ rating, count }: { rating: number; count?: number }) {
   return (
     <span className="inline-flex items-center gap-1 text-sm">
-      <StarIcon className="size-4 fill-amber-400 text-amber-400" aria-hidden />
+      <StarIcon className="size-4 fill-rating text-rating" aria-hidden />
       <span className="font-semibold text-foreground">{rating.toFixed(1)}</span>
       {count !== undefined && (
         <span className="text-muted-foreground">({count} reviews)</span>
@@ -90,7 +90,7 @@ export function StatusBadge({ status }: { status: JobStatus }) {
 
 export function UrgentBadge() {
   return (
-    <Badge className="bg-destructive/10 font-semibold text-destructive">
+    <Badge className="bg-urgent/12 font-semibold text-urgent">
       <ZapIcon aria-hidden /> Same-day
     </Badge>
   )

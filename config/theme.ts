@@ -11,7 +11,7 @@ export const THEME = defineTheme({
   defaults: {
     preset: "default",
     custom: null,
-    radius: "0.625rem",
+    radius: "0.75rem",
     font: "hanken",
     scale: "md",
     contentWidth: "full",
@@ -23,9 +23,9 @@ export const THEME = defineTheme({
   presets: [
     {
       id: "default",
-      name: "Chronicle",
-      swatches: ["oklch(0.515 0.19 263)", "oklch(0.215 0.028 264)", "oklch(0.974 0.006 255)", "oklch(0.62 0.12 228)"],
-      radius: "0.625rem",
+      name: "HomeHelp",
+      swatches: ["oklch(0.47 0.09 162)", "oklch(0.2 0.015 165)", "oklch(0.99 0.002 160)", "oklch(0.53 0.16 42)"],
+      radius: "0.75rem",
       light: {},
       dark: {},
     },

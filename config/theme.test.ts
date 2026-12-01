@@ -24,14 +24,14 @@ describe("Chronicle theme", () => {
     expect(checkGlobalsCss(css)).toEqual([])
   })
 
-  it("puts its own slate theme first", () => {
+  it("puts its own HomeHelp theme first", () => {
     expect(THEME.presets[0]).toMatchObject({ id: "default", light: {}, dark: {} })
     expect(new Set(THEME.presets.map((preset) => preset.id)).size).toBe(THEME.presets.length)
   })
 
   it("restyles every surface in globals.css, not only the accent", () => {
-    expect(globals.light).toMatchObject({ background: "oklch(0.974 0.006 255)", primary: "oklch(0.515 0.19 263)", sidebar: "oklch(0.962 0.008 255)", border: "oklch(0.905 0.012 258)" })
-    expect(globals.dark).toMatchObject({ background: "oklch(0.165 0.016 264)", primary: "oklch(0.67 0.16 262)" })
+    expect(globals.light).toMatchObject({ background: "oklch(0.99 0.002 160)", primary: "oklch(0.47 0.09 162)", sidebar: "oklch(0.975 0.004 160)", border: "oklch(0.915 0.008 160)" })
+    expect(globals.dark).toMatchObject({ background: "oklch(0.16 0.01 165)", primary: "oklch(0.74 0.13 162)" })
   })
 
   it.each(THEME.presets.map((preset) => [preset.id, preset] as const))("%s keeps the Kit theme contract in both modes", (_, preset) => {

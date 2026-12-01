@@ -10,7 +10,7 @@ export default function SiteLayout({
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <div className="bg-foreground px-4 py-1.5 text-center text-xs font-medium text-background">
+      <div className="bg-accent px-4 py-1.5 text-center text-xs font-medium text-accent-foreground">
         Demo preview: bookings and accounts use sample data
       </div>
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
