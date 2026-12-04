@@ -73,8 +73,9 @@ export function Stars({ rating, count }: { rating: number; count?: number }) {
 }
 
 const STATUS_STYLE: Record<JobStatus, string> = {
-  pending: "bg-warning/15 text-warning-foreground dark:text-warning",
+  offered: "bg-warning/15 text-warning-foreground dark:text-warning",
   accepted: "bg-info/12 text-info",
+  on_the_way: "bg-info/12 text-info",
   in_progress: "bg-primary/12 text-primary",
   completed: "bg-success/12 text-success",
   declined: "bg-destructive/10 text-destructive",

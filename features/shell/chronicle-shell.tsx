@@ -9,7 +9,8 @@ import {
 import { useTheme } from "next-themes"
 import { useCallback, useMemo } from "react"
 
-import { NAV, SECONDARY_NAV } from "@/config/nav"
+import { navFor, SECONDARY_NAV } from "@/config/nav"
+import type { NavLink } from "@/kit/shell/types"
 import { SITE } from "@/config/site"
 import {
   CommandMenuProvider,
@@ -21,15 +22,14 @@ import { AppShell } from "@/kit/shell/app-shell"
 import { ShortcutsProvider, useShortcutsHelp } from "@/kit/shortcuts/shortcuts"
 import { formatHour, SERVICES } from "@/lib/hs-data"
 import { useHS } from "@/lib/hs-store"
+import { useSession } from "@/lib/auth-store"
 
 /**
  * The dashboard frame (sidebar, ⌘K, G shortcuts) for the Provider dashboard
  * and Admin panel. ⌘K searches providers and bookings from the demo store.
  */
 
-const LINKS = [...NAV.flatMap((group) => group.items), ...SECONDARY_NAV]
-
-function Commands({ children }: { children: React.ReactNode }) {
+function Commands({ links, children }: { links: NavLink[]; children: React.ReactNode }) {
   const { resolvedTheme, setTheme } = useTheme()
   const help = useShortcutsHelp()
 
@@ -100,7 +100,7 @@ function Commands({ children }: { children: React.ReactNode }) {
 
   return (
     <CommandMenuProvider
-      links={LINKS}
+      links={links}
       actions={actions}
       search={search}
       description="Search providers and bookings, or jump to a page."
@@ -112,9 +112,13 @@ function Commands({ children }: { children: React.ReactNode }) {
 
 
 export function ChronicleShell({ children }: { children: React.ReactNode }) {
+  const { user } = useSession()
+  const nav = navFor(user?.role)
+  const links = useMemo(() => [...nav.flatMap((group) => group.items), ...SECONDARY_NAV], [nav])
+  const config = useMemo(() => ({ ...SITE, nav, ...(user ? { user: { name: user.name, email: user.email } } : {}) }), [user, nav])
   return (
     <ShortcutsProvider
-      links={LINKS}
+      links={links}
       extra={[
         { keys: ["⌘", "K"], label: "Search and actions" },
         { keys: ["⌘", "B"], label: "Collapse or expand the sidebar" },
@@ -122,8 +126,8 @@ export function ChronicleShell({ children }: { children: React.ReactNode }) {
         { keys: ["?"], label: "Show these shortcuts" },
       ]}
     >
-      <Commands>
-        <AppShell config={SITE} badges={{}} actions={<BrandMenu />}>{children}</AppShell>
+      <Commands links={links}>
+        <AppShell config={config} badges={{}} actions={<BrandMenu />}>{children}</AppShell>
       </Commands>
     </ShortcutsProvider>
   )

@@ -1,14 +1,14 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
-import { SearchResults } from "./search-results"
+import { SearchResults } from "@/components/site/search-results"
 
 export const metadata: Metadata = { title: "Find a pro" }
 
-export default async function SearchPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ postal?: string; service?: string }>
-}) {
-  const { postal = "", service = "plumbing" } = await searchParams
-  return <SearchResults postal={postal} service={service} />
+export default function SearchPage() {
+  return (
+    <Suspense>
+      <SearchResults />
+    </Suspense>
+  )
 }

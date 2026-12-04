@@ -22,7 +22,7 @@ export const BRAND_KEY = "homehelp-brand"
 const BRAND_EVENT = "homehelp-brand-change"
 
 const BRANDS = [
-  { id: "green", name: "HomeHelp Green", swatch: "oklch(0.47 0.09 162)" },
+  { id: "green", name: "HomeHelp Blue", swatch: "oklch(0.45 0.14 255)" },
   { id: "red", name: "Maple Red", swatch: "oklch(0.53 0.2 27)" },
   { id: "indigo", name: "Deep Indigo", swatch: "oklch(0.45 0.18 277)" },
   { id: "teal", name: "Ocean Teal", swatch: "oklch(0.49 0.09 205)" },

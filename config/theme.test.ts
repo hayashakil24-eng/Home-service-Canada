@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
@@ -8,7 +9,7 @@ import { checkGlobalsCss, checkThemeContract, resolvePreset } from "@/kit/theme/
 
 import { THEME } from "./theme"
 
-const root = new URL("../", import.meta.url).pathname
+const root = fileURLToPath(new URL("../", import.meta.url))
 const css = readFileSync(join(root, "app/globals.css"), "utf8")
 const globals = parseThemeCss(css)!
 
@@ -30,8 +31,8 @@ describe("Chronicle theme", () => {
   })
 
   it("restyles every surface in globals.css, not only the accent", () => {
-    expect(globals.light).toMatchObject({ background: "oklch(0.99 0.002 160)", primary: "oklch(0.47 0.09 162)", sidebar: "oklch(0.975 0.004 160)", border: "oklch(0.915 0.008 160)" })
-    expect(globals.dark).toMatchObject({ background: "oklch(0.16 0.01 165)", primary: "oklch(0.74 0.13 162)" })
+    expect(globals.light).toMatchObject({ background: "oklch(0.99 0.004 240)", primary: "oklch(0.45 0.14 255)", sidebar: "oklch(0.975 0.008 240)", border: "oklch(0.91 0.014 240)" })
+    expect(globals.dark).toMatchObject({ background: "oklch(0.17 0.025 258)", primary: "oklch(0.76 0.11 245)" })
   })
 
   it.each(THEME.presets.map((preset) => [preset.id, preset] as const))("%s keeps the Kit theme contract in both modes", (_, preset) => {

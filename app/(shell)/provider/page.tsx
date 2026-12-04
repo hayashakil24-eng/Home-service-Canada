@@ -1,9 +1,5 @@
-import type { Metadata } from "next"
-
-import { ProviderDashboard } from "./provider-dashboard"
-
-export const metadata: Metadata = { title: "Provider dashboard" }
+import { JobOffers } from "@/components/provider/job-offers"
 
 export default function Page() {
-  return <ProviderDashboard />
+  return <JobOffers />
 }

@@ -11,8 +11,8 @@ export const THEME = defineTheme({
   defaults: {
     preset: "default",
     custom: null,
-    radius: "0.75rem",
-    font: "hanken",
+    radius: "0.875rem",
+    font: "manrope",
     scale: "md",
     contentWidth: "full",
     sidebarVariant: "inset",
@@ -24,15 +24,15 @@ export const THEME = defineTheme({
     {
       id: "default",
       name: "HomeHelp",
-      swatches: ["oklch(0.47 0.09 162)", "oklch(0.2 0.015 165)", "oklch(0.99 0.002 160)", "oklch(0.53 0.16 42)"],
-      radius: "0.75rem",
+      swatches: ["oklch(0.45 0.14 255)", "oklch(0.23 0.045 258)", "oklch(0.99 0.004 240)", "oklch(0.87 0.15 92)"],
+      radius: "0.875rem",
       light: {},
       dark: {},
     },
     ...LIBRARY_PRESETS,
   ],
   fonts: [
-    { id: "hanken", label: "Hanken Grotesk", variable: "var(--font-hanken)" },
+    { id: "manrope", label: "Manrope", variable: "var(--font-manrope)" },
     { id: "system", label: "System UI", variable: "ui-sans-serif, system-ui, sans-serif" },
   ],
 })

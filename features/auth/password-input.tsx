@@ -9,8 +9,8 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 export function PasswordInput(props: Omit<React.ComponentProps<"input">, "type">) {
   const [visible, setVisible] = useState(false)
   return (
-    <InputGroup className="h-9">
-      <InputGroupInput type={visible ? "text" : "password"} {...props} />
+    <InputGroup className={props.className ?? "h-9"}>
+      <InputGroupInput type={visible ? "text" : "password"} {...props} className={undefined} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton size="icon-xs" aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible} onClick={() => setVisible((current) => !current)}>
           {visible ? <EyeOffIcon /> : <EyeIcon />}

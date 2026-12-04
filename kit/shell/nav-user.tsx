@@ -1,6 +1,6 @@
 "use client"
 
-import { BadgeCheckIcon, BellIcon, ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+import { BadgeCheckIcon, ChevronsUpDownIcon, LogOutIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -45,22 +45,14 @@ export function UserMenuContent({ user }: { user: ShellUser }) {
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem render={<Link href="/settings/account" />}>
+        <DropdownMenuItem render={<Link href="/" />}>
           <BadgeCheckIcon />
-          Account
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/notifications" />}>
-          <BellIcon />
-          Notifications
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/settings" />}>
-          <SettingsIcon />
-          Settings
+          Customer site
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem render={<Link href="/sign-in" />}>
+        <DropdownMenuItem render={<Link href="/logout" />}>
           <LogOutIcon />
           Log out
         </DropdownMenuItem>

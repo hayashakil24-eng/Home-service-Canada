@@ -8,7 +8,8 @@
  *
  * With your own backend, set DEMO_NOW to null and the clock is the real one.
  */
-export const DEMO_NOW: Date | null = new Date("2026-10-20T12:00:00Z")
+// HomeHelp uses real dates (bookings, notifications), so the fixed template clock is off.
+export const DEMO_NOW: Date | null = null
 
 /** The moment the sample data is built from. Never moves. */
 export const DATA_NOW: Date = DEMO_NOW ?? new Date()

@@ -1,182 +1,184 @@
-"use client"
+import { ArrowRightIcon, BadgeCheckIcon, CheckIcon, CreditCardIcon, LockIcon, ShieldCheckIcon, StarIcon } from "lucide-react"
+import Link from "next/link"
 
-import {
-  BadgeCheckIcon,
-  CalendarCheckIcon,
-  DropletsIcon,
-  HammerIcon,
-  MapPinIcon,
-  SparklesIcon,
-  ZapIcon,
-  type LucideIcon,
-} from "lucide-react"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-
+import { FaqList } from "@/components/site/faq-list"
+import { QuoteForm } from "@/components/site/quote-form"
+import { Reveal } from "@/components/site/reveal"
+import { ReviewCard } from "@/components/site/review-card"
+import { ScrollHero } from "@/components/site/scroll-hero"
+import { SearchBar } from "@/components/site/search-bar"
+import { Container, SectionHeading } from "@/components/site/section-heading"
+import { SERVICE_ICONS } from "@/components/site/service-icons"
+import { SitePhoto } from "@/components/site/site-photo"
+import { Steps } from "@/components/site/steps"
 import { Button } from "@/components/ui/button"
-import { normalizePostal, SERVICES, type ServiceId } from "@/lib/hs-data"
-import { cn } from "@/lib/utils"
+import { FAQS } from "@/lib/faqs"
+import { cad, SEED_PROVIDERS, SERVICES } from "@/lib/hs-data"
+import { SEED_REVIEWS } from "@/lib/hs-reviews"
+import { heroVideo, sitePhoto } from "@/lib/site-images"
 
-const ICONS: Record<ServiceId, LucideIcon> = {
-  plumbing: DropletsIcon,
-  electrical: ZapIcon,
-  cleaning: SparklesIcon,
-  handyman: HammerIcon,
-}
-
-const TRUST = [
-  {
-    icon: BadgeCheckIcon,
-    title: "Verified pros",
-    text: "ID, trade licence and insurance checked before anyone can take a job.",
-  },
-  {
-    icon: CalendarCheckIcon,
-    title: "Real-time booking",
-    text: "See open slots and book instantly. No back-and-forth quotes.",
-  },
-  {
-    icon: ZapIcon,
-    title: "Same-day urgent",
-    text: "Burst pipe? Power out? Get a pro today with Same-Day Urgent.",
-  },
+const WHY = [
+  { icon: BadgeCheckIcon, title: "Verified, every one", text: "ID and trade licences reviewed by our team before a pro takes a single job." },
+  { icon: LockIcon, title: "Contact on your terms", text: "Details unlock with a small deposit, so every booking is serious on both sides." },
+  { icon: CreditCardIcon, title: "Link your card once", text: "International cards welcome. After the first time, booking is one tap." },
+  { icon: StarIcon, title: "Reviews you can trust", text: "Only customers who paid for a finished job can leave a review." },
 ]
 
 export default function HomePage() {
-  const router = useRouter()
-  const [postal, setPostal] = useState("")
-  const [service, setService] = useState<ServiceId>("plumbing")
-  const [error, setError] = useState("")
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    const clean = normalizePostal(postal)
-    if (!clean) {
-      setError("Enter a valid Canadian postal code, like M5V 2T6.")
-      return
-    }
-    router.push(
-      `/search?postal=${encodeURIComponent(clean)}&service=${service}`
-    )
-  }
+  const reviews = [SEED_REVIEWS.find((r) => r.providerId === "p4")!, SEED_REVIEWS.find((r) => r.providerId === "p1")!, SEED_REVIEWS.find((r) => r.providerId === "p6")!]
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-24 sm:pb-24">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-            Trusted local pros across Canada
-          </p>
-          <h1 className="mt-3 font-heading text-4xl leading-tight font-bold tracking-tight text-balance sm:text-6xl">
-            Home repairs, booked in minutes.
-          </h1>
-          <p className="mt-5 text-lg text-muted-foreground">
-            Compare verified plumbers, electricians, cleaners and handymen near
-            you by price, rating and real availability.
-          </p>
+      {/* HERO: scroll-driven video (spray → foam → wipe → smile), like the reference video */}
+      <ScrollHero
+        video={heroVideo()}
+        poster={sitePhoto("hero")}
+        statement={<>Professional care.<br />Visible results.</>}
+        intro={
+          <Container className="py-8 sm:py-20">
+            <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+              <ShieldCheckIcon className="size-4" aria-hidden /> Verified pros across Canada
+            </p>
+            <h1 className="mt-4 max-w-2xl text-4xl leading-[1.04] font-light tracking-tight text-balance sm:mt-6 sm:text-7xl">
+              Home help you can <span className="font-normal">actually trust.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
+              Electricians, plumbers, cleaners and more, checked by us and booked in minutes. Pay a small deposit, unlock the pro, get it done.
+            </p>
+            <SearchBar className="mt-6 max-w-2xl sm:mt-10" />
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              {["ID & licence checked", "Deposit counts toward your bill", "Same-day available"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5"><CheckIcon className="size-4 text-success" aria-hidden />{t}</li>
+              ))}
+            </ul>
+          </Container>
+        }
+      />
+
+      {/* INTRO statement */}
+      <Container className="py-24 sm:py-32">
+        <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <SectionHeading eyebrow="What we do" title={<>Small jobs. Big jobs.<br />One trusted place.</>} text="From a flickering light to a full winter of snow clearing, HomeHelp connects you with local pros who show up and do it right." />
+          <Link href="/services" className="flex shrink-0 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">
+            Explore all services <ArrowRightIcon className="size-4" aria-hidden />
+          </Link>
+        </Reveal>
+
+        {/* SERVICES: photo cards */}
+        <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+          {SERVICES.map((s, i) => {
+            const Icon = SERVICE_ICONS[s.id]
+            return (
+              <Reveal key={s.id} delay={i * 0.06}>
+                <Link href={`/search?service=${s.id}`} className="group block rounded-3xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                  <SitePhoto src={sitePhoto(`service-${s.id}`)} alt={`${s.name} pro at work`} icon={Icon} className="aspect-[4/5] transition-transform duration-500 group-hover:scale-[1.015]" />
+                  <div className="mt-4 flex items-start justify-between gap-2 px-1">
+                    <div>
+                      <h3 className="font-semibold">{s.name}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{s.blurb}</p>
+                    </div>
+                    <ArrowRightIcon className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
+                  </div>
+                  <p className="mt-2 px-1 text-sm">From <b>{cad(s.fromRate)}</b>/hr</p>
+                </Link>
+              </Reveal>
+            )
+          })}
         </div>
+      </Container>
 
-        <form
-          onSubmit={submit}
-          className="mt-10 rounded-2xl border bg-card p-5 shadow-sm sm:p-6"
-          noValidate
-        >
-          <fieldset>
-            <legend className="text-sm font-semibold">What do you need?</legend>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {SERVICES.map((s) => {
-                const Icon = ICONS[s.id]
-                const active = service === s.id
-                return (
-                  <label
-                    key={s.id}
-                    className={cn(
-                      "flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                      active ? "border-primary bg-accent" : "hover:bg-muted"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="service"
-                      value={s.id}
-                      checked={active}
-                      onChange={() => setService(s.id)}
-                      className="sr-only"
-                    />
-                    <Icon
-                      className={cn(
-                        "size-6",
-                        active ? "text-primary" : "text-muted-foreground"
-                      )}
-                      aria-hidden
-                    />
-                    <span className="font-semibold">{s.name}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {s.blurb}
-                    </span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="flex-1">
-              <label htmlFor="postal" className="text-sm font-semibold">
-                Postal code
-              </label>
-              <div className="relative mt-2">
-                <MapPinIcon
-                  className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  id="postal"
-                  value={postal}
-                  onChange={(e) => {
-                    setPostal(e.target.value)
-                    setError("")
-                  }}
-                  placeholder="M5V 2T6"
-                  autoComplete="postal-code"
-                  maxLength={7}
-                  aria-invalid={!!error}
-                  aria-describedby={error ? "postal-error" : undefined}
-                  className="h-12 w-full rounded-xl border border-input bg-background pr-3 pl-10 text-base uppercase outline-none placeholder:normal-case focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
-                />
-              </div>
-              {error && (
-                <p
-                  id="postal-error"
-                  role="alert"
-                  className="mt-2 text-sm font-medium text-destructive"
-                >
-                  {error}
-                </p>
-              )}
-            </div>
-            <Button
-              type="submit"
-              className="h-12 rounded-xl px-6 text-base sm:mt-7"
-            >
-              Find pros near me
-            </Button>
+      {/* WHY: photo + 4 points */}
+      <section className="bg-sky/70 py-24 sm:py-32">
+        <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal>
+            <SitePhoto src={sitePhoto("why")} alt="A pro doing careful, detailed work" icon={BadgeCheckIcon} className="aspect-[4/5] max-h-[640px]" />
+          </Reveal>
+          <div>
+            <Reveal>
+              <SectionHeading eyebrow="Why HomeHelp" title="Good work is in the details." text="We built HomeHelp around the things that make hiring someone for your home feel safe." />
+            </Reveal>
+            <dl className="mt-12 grid gap-8 sm:grid-cols-2">
+              {WHY.map(({ icon: Icon, title, text }, i) => (
+                <Reveal key={title} delay={i * 0.06}>
+                  <dt className="flex items-center gap-3 font-semibold">
+                    <span className="grid size-10 place-items-center rounded-xl bg-background text-primary ring-1 ring-border"><Icon className="size-4.5" aria-hidden /></span>
+                    {title}
+                  </dt>
+                  <dd className="mt-3 leading-relaxed text-muted-foreground">{text}</dd>
+                </Reveal>
+              ))}
+            </dl>
           </div>
-        </form>
+        </Container>
       </section>
 
-      <section className="border-t bg-muted/40">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-3 sm:px-6">
-          {TRUST.map(({ icon: Icon, title, text }) => (
-            <div key={title}>
-              <Icon className="size-7 text-primary" aria-hidden />
-              <h2 className="mt-4 font-heading text-lg font-semibold">
-                {title}
-              </h2>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </div>
-          ))}
-        </div>
+      {/* RESULTS: big photo */}
+      <Container className="py-24 sm:py-32">
+        <Reveal>
+          <SectionHeading align="center" eyebrow="The result" title={<>Results you can see.<br />Peace of mind you can feel.</>} />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <SitePhoto src={sitePhoto("results")} alt="A bright, freshly finished kitchen" className="mt-14 aspect-[16/9] w-full sm:aspect-[21/9]" />
+        </Reveal>
+      </Container>
+
+      {/* STEPS */}
+      <section className="pb-24 sm:pb-32">
+        <Container>
+          <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionHeading eyebrow="How it works" title="Get help in three easy steps." />
+            <Link href="/how-it-works" className="flex shrink-0 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline">
+              More about how it works <ArrowRightIcon className="size-4" aria-hidden />
+            </Link>
+          </Reveal>
+          <Steps />
+        </Container>
+      </section>
+
+      {/* REVIEWS */}
+      <section className="bg-sky/70 py-24 sm:py-32">
+        <Container>
+          <Reveal>
+            <SectionHeading eyebrow="Reviews" title="Loved by homeowners across Canada." />
+          </Reveal>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {reviews.map((r, i) => (
+              <Reveal key={r.id} delay={i * 0.06} className="h-full">
+                <ReviewCard review={r} about={SEED_PROVIDERS.find((p) => p.id === r.providerId)!.name.split(" ")[0]} />
+              </Reveal>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* FAQ */}
+      <Container className="grid gap-12 py-24 sm:py-32 lg:grid-cols-[0.8fr_1.2fr]">
+        <Reveal>
+          <SectionHeading eyebrow="FAQ" title="Your questions, answered." />
+          <Button variant="outline" className="mt-8 h-11 rounded-full px-5" nativeButton={false} render={<Link href="/faq" />}>
+            See all questions
+          </Button>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <FaqList items={FAQS.filter((f) => f.home)} />
+        </Reveal>
+      </Container>
+
+      {/* QUOTE */}
+      <section id="quote" className="scroll-mt-20 bg-sky/70 py-24 sm:py-32">
+        <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <Reveal>
+            <SectionHeading eyebrow="Request a quote" title="Not sure who to pick? Start here." text="Tell us what you need. We'll match you with up to three verified pros nearby." />
+            <ul className="mt-8 flex flex-col gap-3">
+              {["Free and no obligation", "Reply within one business hour", "Only verified, insured pros"].map((t) => (
+                <li key={t} className="flex items-center gap-3"><span className="grid size-6 place-items-center rounded-full bg-success/12 text-success"><CheckIcon className="size-3.5" aria-hidden /></span>{t}</li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <QuoteForm />
+          </Reveal>
+        </Container>
       </section>
     </>
   )

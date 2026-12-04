@@ -16,11 +16,14 @@ export function ErrorScreen({
   title,
   description,
   secondary,
+  actions,
 }: {
   code: React.ReactNode
   title: string
   description: React.ReactNode
   secondary?: Action
+  /** Replaces the default "Back to home" buttons (e.g. a "Try again" button on the error page). */
+  actions?: React.ReactNode
 }) {
   return (
     <div className="relative isolate flex min-h-svh flex-col bg-background">
@@ -39,7 +42,7 @@ export function ErrorScreen({
           title={title}
           description={description}
           actions={
-            <>
+            actions ?? <>
               <Link href="/" className={buttonVariants({ size: "lg" })}>
                 Back to home
               </Link>

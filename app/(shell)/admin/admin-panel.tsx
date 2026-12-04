@@ -18,9 +18,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { DocReview } from "@/components/admin/doc-review"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/kit/ui-patterns/page-header"
-import { cad, formatHour, SERVICES, toISODate } from "@/lib/hs-data"
+import { cad, DOC_KINDS, formatHour, SERVICES, toISODate } from "@/lib/hs-data"
 import { useHS, useLoaded } from "@/lib/hs-store"
 
 export function AdminPanel() {
@@ -39,6 +40,11 @@ export function AdminPanel() {
     (a, b) =>
       Number(b.verification === "pending") -
       Number(a.verification === "pending")
+  )
+
+  const docsToReview = providers.reduce(
+    (n, p) => n + (p.documents ?? []).filter((d) => d.status === "pending").length,
+    0
   )
 
   const stats = [
@@ -85,8 +91,16 @@ export function AdminPanel() {
             Providers{" "}
             {loaded && pending.length > 0 && `(${pending.length} to review)`}
           </TabsTrigger>
+          <TabsTrigger value="documents">
+            Documents{" "}
+            {loaded && docsToReview > 0 && `(${docsToReview} to review)`}
+          </TabsTrigger>
           <TabsTrigger value="bookings">Bookings</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="documents" className="mt-4">
+          {loaded ? <DocReview /> : <div className="h-40 animate-pulse rounded-xl bg-muted" />}
+        </TabsContent>
 
         <TabsContent value="providers" className="mt-4">
           <div className="overflow-hidden rounded-xl border bg-card">
@@ -118,7 +132,9 @@ export function AdminPanel() {
                       </TableCell>
                       <TableCell>{cad(p.hourlyRate)}/hr</TableCell>
                       <TableCell className="text-xs text-muted-foreground">
-                        ID · Trade licence · Insurance
+                        {p.documents?.length
+                          ? `${p.documents.filter((d) => d.status === "verified").length} of ${DOC_KINDS.length} verified`
+                          : "None uploaded"}
                       </TableCell>
                       <TableCell>
                         <VerificationBadge value={p.verification} />
