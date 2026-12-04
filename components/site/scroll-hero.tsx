@@ -66,12 +66,35 @@ export function ScrollHero({
   })
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
-  // iPhone Safari only loads video frames after the video has "played" once: a quick muted play + pause unlocks seeking.
+  // Load the whole video into memory first. Streaming it in pieces makes scrubbing freeze/jump
+  // on the live site (each seek waits for the network). Poster shows until it's ready.
   useEffect(() => {
     const v = videoRef.current
-    if (!v) return
-    v.play().then(() => { v.pause(); v.currentTime = 0 }).catch(() => {})
-  }, [])
+    if (!v || !video) return
+    let url = ""
+    let cancelled = false
+    fetch(video)
+      .then((r) => r.blob())
+      .then((blob) => {
+        if (cancelled) return
+        url = URL.createObjectURL(blob)
+        v.src = url
+        // iPhone Safari only shows frames after the video has "played" once: a quick muted play + pause unlocks seeking.
+        v.play()
+          .then(() => {
+            v.pause()
+            v.currentTime = 0
+          })
+          .catch(() => {})
+      })
+      .catch(() => {
+        v.src = video
+      }) // fallback: normal streaming
+    return () => {
+      cancelled = true
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [video])
 
   const scrub = !!video && !reduce
 
@@ -80,18 +103,22 @@ export function ScrollHero({
       ref={sectionRef}
       className={still ? "relative" : "relative h-[280vh]"}
     >
-      <div className={still ? "min-h-[calc(100svh-4rem)]" : "sticky top-16 h-[calc(100svh-4rem)]"}>
+      <div
+        className={
+          still
+            ? "min-h-[calc(100svh-4rem)]"
+            : "sticky top-16 h-[calc(100svh-4rem)]"
+        }
+      >
         <div className="relative isolate flex h-full min-h-[inherit] overflow-hidden bg-sky">
           {/* Media layer */}
           {scrub ? (
             <video
               ref={videoRef}
               className="absolute inset-0 -z-10 size-full object-cover object-[64%_center] lg:object-center"
-              src={video}
               poster={poster ?? undefined}
               muted
               playsInline
-              preload="auto"
               aria-hidden
             />
           ) : null}
