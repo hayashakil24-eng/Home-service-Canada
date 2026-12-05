@@ -79,8 +79,8 @@ function Profile({ provider: p }: { provider: Provider }) {
   }
 
   const cta = (
-    <Button variant="cta" size="xl" className="w-full" onClick={unlock}>
-      {unlockedBooking ? <CalendarDaysIcon aria-hidden /> : <LockIcon aria-hidden />} {unlockedBooking ? "Book another time" : "Unlock & Book"} · {cad(deposit)}
+    <Button variant="cta" size="xl" className="w-full min-w-0 flex-1" onClick={unlock}>
+      {unlockedBooking ? <CalendarDaysIcon aria-hidden /> : <LockIcon aria-hidden />} {unlockedBooking ? "Book another time" : "Unlock & Book"}<span className="max-sm:hidden"> · {cad(deposit)}</span>
     </Button>
   )
 

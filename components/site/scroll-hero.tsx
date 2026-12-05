@@ -3,13 +3,13 @@
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react"
 import { useEffect, useRef } from "react"
 
 import { SitePhoto } from "@/components/site/site-photo"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 /**
  * Scroll-driven hero (like the reference video): a tall section with a sticky screen inside.

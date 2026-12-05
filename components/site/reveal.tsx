@@ -1,6 +1,8 @@
 "use client"
 
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
+
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 /** Fades its children up the first time they scroll into view. Skipped for people who prefer less motion. */
 export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
