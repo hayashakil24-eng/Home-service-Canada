@@ -149,7 +149,7 @@ export function NotificationsInbox({
           icon={BellOffIcon}
           className="rounded-2xl border bg-card"
           title={filter === "unread" ? "You are all caught up" : "No notifications yet"}
-          description={filter === "unread" ? "Nothing new since you last looked." : "Orders, stock alerts and reviews will show up here."}
+          description={filter === "unread" ? "Nothing new since you last looked." : "Job updates, payments and reviews will show up here."}
         />
       ) : (
         days.map((day) => (

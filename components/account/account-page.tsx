@@ -138,7 +138,7 @@ function Addresses({ user }: { user: User }) {
         </p>
       )}
       {list.length > 0 && (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {list.map((a) => (
             <li key={a.id} className="flex items-center gap-3 rounded-2xl border p-4">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted"><HomeIcon className="size-4" aria-hidden /></span>

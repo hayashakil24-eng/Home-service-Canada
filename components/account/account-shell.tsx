@@ -33,7 +33,7 @@ export function AccountShell({
         <div className="mx-auto w-full max-w-5xl px-5 pt-8 pb-24 sm:px-8">
           <nav
             aria-label="Your account"
-            className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0"
+            className="-mx-5 flex overflow-x-auto px-5 after:w-5 after:shrink-0 after:content-[''] sm:mx-0 sm:px-0 sm:after:hidden"
           >
             <ul className="flex w-max gap-1 rounded-full bg-muted p-1">
               {TABS.map(({ href, label, icon: Icon }) => (
@@ -43,9 +43,26 @@ export function AccountShell({
                     aria-current={
                       pathname.startsWith(href) ? "page" : undefined
                     }
-                    className="flex h-10 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+                    // Small phones: the tab bar scrolls sideways, so bring the current tab into view.
+                    ref={
+                      pathname.startsWith(href)
+                        ? (el: HTMLAnchorElement | null) => {
+                            const nav = el?.closest("nav")
+                            if (!el || !nav) return
+                            // Scroll only the tab bar (scrollIntoView would also scroll the page).
+                            // Again after the web font loads, because it makes the tabs wider.
+                            const show = () => {
+                              const past = el.getBoundingClientRect().right - nav.getBoundingClientRect().right
+                              if (past > 0) nav.scrollLeft += past + 20
+                            }
+                            show()
+                            document.fonts?.ready.then(show)
+                          }
+                        : undefined
+                    }
+                    className="flex h-10 items-center gap-2 rounded-full px-3.5 text-sm whitespace-nowrap text-muted-foreground sm:px-4 transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
                   >
-                    <Icon className="size-4" aria-hidden />
+                    <Icon className="size-4 max-sm:hidden" aria-hidden />
                     {label}
                   </Link>
                 </li>

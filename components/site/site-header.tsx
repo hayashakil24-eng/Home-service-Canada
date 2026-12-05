@@ -57,7 +57,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <BrandMenu />
+          {/* Demo brand-colour picker: hidden on very small phones so the header fits. */}
+          <div className="max-[359px]:hidden">
+            <BrandMenu />
+          </div>
           <ModeToggle />
           {user && <NotificationDrawer user={user} />}
           {user ? (

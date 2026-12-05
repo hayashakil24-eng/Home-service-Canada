@@ -73,7 +73,7 @@ function JobCards({ jobs, empty }: { jobs: Booking[]; empty: { title: string; de
       />
     )
   return (
-    <ul className="grid gap-3">
+    <ul className="grid grid-cols-1 gap-3">
       {jobs.map((job) => {
         const pro = providers.find((p) => p.id === job.providerId)
         if (!pro) return null
