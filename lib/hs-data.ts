@@ -2,7 +2,7 @@
 
 export type ServiceId = "electrical" | "plumbing" | "cleaning" | "handyman" | "snow-removal"
 export type Verification = "pending" | "approved" | "rejected"
-export type JobStatus = "offered" | "accepted" | "on_the_way" | "in_progress" | "completed" | "declined"
+export type JobStatus = "offered" | "accepted" | "on_the_way" | "in_progress" | "completed" | "declined" | "cancelled"
 export type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
 /** One day of a pro's week. `slots` (start hours the pro picked on the grid) wins over start–end when set. */
 export type DayHours = { on: boolean; start: number; end: number; slots?: number[] }
@@ -70,6 +70,8 @@ export interface Provider {
   distanceKm: number
   bio: string
   jobsDone: number
+  /** The pro's account is suspended by an admin: hidden from search and their profile. */
+  suspended?: boolean
   hours: WorkingHours
   /** Portrait number in public/avatars (generated, fictional people). */
   photo?: number
@@ -95,6 +97,8 @@ export interface Review {
   text: string
   date: string // YYYY-MM-DD
   bookingId?: string
+  /** Hidden by an admin (spam, abuse, wrong job). Hidden reviews never show on the public site. */
+  hidden?: boolean
 }
 
 export interface Booking {
@@ -115,6 +119,11 @@ export interface Booking {
   createdAt?: string
   /** Set when the customer reports a problem with this job. */
   dispute?: Dispute
+  /** Set when an admin cancels the job. */
+  cancelReason?: string
+  /** The deposit went back to the customer (admin cancel or dispute). */
+  refunded?: boolean
+  refundedAt?: string
 }
 
 export const DISPUTE_REASONS = ["Pro didn't show up", "Quality of work", "Price or billing", "Damage or safety", "Something else"] as const
@@ -123,6 +132,16 @@ export interface Dispute {
   reason: (typeof DISPUTE_REASONS)[number]
   details: string
   at: string
+  /** Filled in when an admin closes the dispute. */
+  resolution?: { outcome: "refunded" | "no_action"; note: string; at: string }
+}
+
+/** Platform settings the admin can change. */
+export interface Settings {
+  /** HomeHelp's share of each completed job (0.1 = 10%). */
+  platformFee: number
+  /** Extra charge for Same-Day Urgent (0.25 = 25%). */
+  urgentFee: number
 }
 
 export const SERVICES: Service[] = [
@@ -189,13 +208,24 @@ const day = (offset: number) => {
 }
 
 export const SEED_BOOKINGS: Booking[] = [
-  { id: "b0901", providerId: "p1", customerName: "Grace Lin", postal: "M4W 1A8", date: day(-9), hour: 10, urgent: false, status: "completed", total: 190 },
-  { id: "b0902", providerId: "p1", customerName: "Omar Haddad", postal: "M6G 2L7", date: day(-4), hour: 15, urgent: false, status: "completed", total: 285 },
-  { id: "b1001", providerId: "p1", customerName: "Emma Brown", postal: "M5V 2T6", date: day(0), hour: 14, urgent: true, status: "offered", total: 118.75 },
-  { id: "b1002", providerId: "p1", customerName: "Lucas Lee", postal: "M4C 1B5", date: day(1), hour: 10, urgent: false, status: "accepted", total: 95 },
-  { id: "b1003", providerId: "p4", customerName: "Chloé Pelletier", postal: "V6B 1A1", date: day(2), hour: 9, urgent: false, status: "in_progress", total: 110 },
-  { id: "b1004", providerId: "p6", customerName: "Ava Singh", postal: "K1P 5J2", date: day(-1), hour: 13, urgent: false, status: "completed", total: 45 },
-  { id: "b1005", providerId: "p8", customerName: "Benjamin Wong", postal: "T5J 0N3", date: day(3), hour: 11, urgent: false, status: "offered", total: 65 },
+  // Older jobs so the admin overview, payments and disputes have something to show.
+  { id: "b0801", providerId: "p2", customerName: "Isabelle Fortin", postal: "H2X 1Y4", date: day(-12), hour: 9, urgent: false, status: "completed", total: 170, createdAt: day(-13) },
+  { id: "b0802", providerId: "p6", customerName: "Ryan Murphy", postal: "K1P 5J2", date: day(-11), hour: 11, urgent: false, status: "completed", total: 90, createdAt: day(-12) },
+  { id: "b0803", providerId: "p5", customerName: "Mei Tanaka", postal: "V5K 0A1", date: day(-10), hour: 14, urgent: false, status: "declined", total: 90, refunded: true, createdAt: day(-11) },
+  { id: "b0804", providerId: "p4", customerName: "Noor Hassan", postal: "M5V 2T6", date: day(-8), hour: 10, urgent: true, status: "completed", total: 137.5, createdAt: day(-8) },
+  { id: "b0805", providerId: "p7", customerName: "Jacob Clarke", postal: "T2P 1J9", date: day(-6), hour: 13, urgent: false, status: "cancelled", total: 38, refunded: true, cancelReason: "The customer asked to cancel.", createdAt: day(-7) },
+  { id: "b0806", providerId: "p8", customerName: "Sara Nguyen", postal: "M4C 1B5", date: day(-5), hour: 15, urgent: false, status: "completed", total: 130, createdAt: day(-6),
+    dispute: { reason: "Price or billing", details: "I was charged for 2 hours but the job took about 1 hour.", at: day(-4) } },
+  { id: "b0807", providerId: "p6", customerName: "Ava Singh", postal: "K1P 5J2", date: day(-3), hour: 10, urgent: false, status: "completed", total: 90, createdAt: day(-4),
+    dispute: { reason: "Quality of work", details: "The kitchen floor was left sticky and the oven wasn't cleaned.", at: day(-2) } },
+  { id: "b0808", providerId: "p11", customerName: "Ethan Blake", postal: "H3B 2Y5", date: day(-2), hour: 7, urgent: true, status: "completed", total: 62.5, createdAt: day(-2) },
+  { id: "b0901", providerId: "p1", customerName: "Grace Lin", postal: "M4W 1A8", date: day(-9), hour: 10, urgent: false, status: "completed", total: 190, createdAt: day(-10) },
+  { id: "b0902", providerId: "p1", customerName: "Omar Haddad", postal: "M6G 2L7", date: day(-4), hour: 15, urgent: false, status: "completed", total: 285, createdAt: day(-5) },
+  { id: "b1001", providerId: "p1", customerName: "Emma Brown", postal: "M5V 2T6", date: day(0), hour: 14, urgent: true, status: "offered", total: 118.75, createdAt: day(0) },
+  { id: "b1002", providerId: "p1", customerName: "Lucas Lee", postal: "M4C 1B5", date: day(1), hour: 10, urgent: false, status: "accepted", total: 95, createdAt: day(-1) },
+  { id: "b1003", providerId: "p4", customerName: "Chloé Pelletier", postal: "V6B 1A1", date: day(2), hour: 9, urgent: false, status: "in_progress", total: 110, createdAt: day(-2) },
+  { id: "b1004", providerId: "p6", customerName: "Ava Singh", postal: "K1P 5J2", date: day(-1), hour: 13, urgent: false, status: "completed", total: 45, createdAt: day(-3) },
+  { id: "b1005", providerId: "p8", customerName: "Benjamin Wong", postal: "T5J 0N3", date: day(3), hour: 11, urgent: false, status: "offered", total: 65, createdAt: day(-1) },
 ]
 
 /** Canadian postal code, e.g. "M5V 2T6" or "m5v2t6". First letter can't be D, F, I, O, Q, U, W, Z. */
@@ -208,6 +238,7 @@ export function normalizePostal(input: string): string | null {
 }
 
 export const URGENT_FEE = 0.25
+export const DEFAULT_SETTINGS: Settings = { platformFee: 0.1, urgentFee: URGENT_FEE }
 export const TAX_RATE = 0.13 // HST (Ontario) shown as an example
 
 export function toISODate(d: Date) {
@@ -225,6 +256,7 @@ export const STATUS_LABEL: Record<JobStatus, string> = {
   in_progress: "In progress",
   completed: "Completed",
   declined: "Declined",
+  cancelled: "Cancelled",
 }
 
 export const NEXT_STATUS: Partial<Record<JobStatus, JobStatus>> = {
@@ -236,7 +268,7 @@ export const NEXT_STATUS: Partial<Record<JobStatus, JobStatus>> = {
 /** The customer's timeline, in order. "declined" is shown separately. */
 export const JOB_STEPS: JobStatus[] = ["offered", "accepted", "on_the_way", "in_progress", "completed"]
 
-export const isActiveJob = (s: JobStatus) => s !== "completed" && s !== "declined"
+export const isActiveJob = (s: JobStatus) => s !== "completed" && s !== "declined" && s !== "cancelled"
 
 const DAY_KEYS: Day[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 
@@ -284,15 +316,15 @@ export const providerPhoto = (p: Pick<Provider, "photo">) =>
 export const serviceOf = (id: ServiceId) => SERVICES.find((s) => s.id === id)!
 
 /** HomeHelp keeps this share of each completed job; the pro gets the rest. */
-export const PLATFORM_FEE = 0.1
+export const PLATFORM_FEE = DEFAULT_SETTINGS.platformFee
 
 /**
  * A pro's money: `earned` = completed jobs after the platform fee, `upcoming` = accepted jobs not done yet,
  * `paidOut` = sent to the bank, `available` = earned but not paid out yet.
  */
-export function earningsSummary(providerId: string, bookings: Booking[], payouts: Payout[] = []) {
+export function earningsSummary(providerId: string, bookings: Booking[], payouts: Payout[] = [], fee = PLATFORM_FEE) {
   const mine = bookings.filter((b) => b.providerId === providerId)
-  const net = (b: Booking) => Math.round(b.total * (1 - PLATFORM_FEE) * 100) / 100
+  const net = (b: Booking) => Math.round(b.total * (1 - fee) * 100) / 100
   const sum = (list: number[]) => Math.round(list.reduce((a, n) => a + n, 0) * 100) / 100
   const earned = sum(mine.filter((b) => b.status === "completed").map(net))
   const upcoming = sum(mine.filter((b) => b.status === "accepted" || b.status === "on_the_way" || b.status === "in_progress").map(net))
@@ -301,7 +333,39 @@ export function earningsSummary(providerId: string, bookings: Booking[], payouts
 }
 
 /** Booking deposit = one hour of the pro's rate (payment option A). */
-export const depositFor = (p: Pick<Provider, "hourlyRate">, urgent = false) => Math.round(p.hourlyRate * (urgent ? 1 + URGENT_FEE : 1) * 100) / 100
+export const depositFor = (p: Pick<Provider, "hourlyRate">, urgent = false, urgentFee = URGENT_FEE) => Math.round(p.hourlyRate * (urgent ? 1 + urgentFee : 1) * 100) / 100
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+/**
+ * Numbers for the admin overview. GMV = value of every booking that wasn't declined or cancelled;
+ * revenue = HomeHelp's fee on completed jobs; completion rate = completed / (completed + declined + cancelled).
+ */
+export function platformSummary(bookings: Booking[], providers: Provider[], fee = PLATFORM_FEE, now = new Date()) {
+  const live = bookings.filter((b) => b.status !== "declined" && b.status !== "cancelled")
+  const completed = bookings.filter((b) => b.status === "completed")
+  const closed = bookings.filter((b) => b.status === "completed" || b.status === "declined" || b.status === "cancelled")
+  const weekAgo = toISODate(new Date(now.getTime() - 6 * 86_400_000))
+  return {
+    gmv: round2(live.reduce((n, b) => n + b.total, 0)),
+    revenue: round2(completed.reduce((n, b) => n + b.total * fee, 0)),
+    bookingsThisWeek: bookings.filter((b) => (b.createdAt?.slice(0, 10) ?? b.date) >= weekAgo).length,
+    completionRate: closed.length ? Math.round((completed.length / closed.length) * 100) : null,
+    openDisputes: bookings.filter((b) => b.dispute && !b.dispute.resolution).length,
+    prosToVerify: providers.filter((p) => p.verification === "pending").length,
+    docsToReview: providers.reduce((n, p) => n + (p.documents ?? []).filter((d) => d.status === "pending").length, 0),
+  }
+}
+
+/** Bookings per day for the last `days` days (by booking date), oldest first, for the overview chart. */
+export function bookingsPerDay(bookings: Booking[], days = 14, now = new Date()) {
+  return Array.from({ length: days }, (_, i) => {
+    const d = new Date(now)
+    d.setDate(d.getDate() - (days - 1 - i))
+    const iso = toISODate(d)
+    return { date: iso, count: bookings.filter((b) => (b.createdAt?.slice(0, 10) ?? b.date) === iso).length }
+  })
+}
 
 /** "416-555-0188" → "416-•••-••88": the shape is visible, the number is not. */
 export const maskPhone = (phone?: string) => (phone ? `${phone.slice(0, 3)}-•••-••${phone.slice(-2)}` : "•••-•••-••••")

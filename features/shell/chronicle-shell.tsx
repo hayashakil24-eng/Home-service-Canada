@@ -21,6 +21,8 @@ import { BrandMenu } from "@/components/hs/brand-picker"
 import { AppShell } from "@/kit/shell/app-shell"
 import { ShortcutsProvider, useShortcutsHelp } from "@/kit/shortcuts/shortcuts"
 import { formatHour, SERVICES } from "@/lib/hs-data"
+import { useShallow } from "zustand/react/shallow"
+
 import { useHS } from "@/lib/hs-store"
 import { useSession } from "@/lib/auth-store"
 
@@ -89,7 +91,7 @@ function Commands({ links, children }: { links: NavLink[]; children: React.React
           id: b.id,
           title: `#${b.id} · ${b.customerName}`,
           subtitle: `${nameOf(b.providerId)} · ${b.date} ${formatHour(b.hour)}`,
-          href: "/admin",
+          href: "/admin/bookings",
           group: "Bookings",
           icon: CalendarCheckIcon,
         }))
@@ -111,10 +113,24 @@ function Commands({ links, children }: { links: NavLink[]; children: React.React
 }
 
 
+const NO_BADGES = {}
+
 export function ChronicleShell({ children }: { children: React.ReactNode }) {
   const { user } = useSession()
   const nav = navFor(user?.role)
   const links = useMemo(() => [...nav.flatMap((group) => group.items), ...SECONDARY_NAV], [nav])
+  // Sidebar counts for the admin's to-do pages.
+  const badges = useHS(
+    useShallow((s) =>
+      user?.role === "admin"
+        ? {
+            disputes: s.bookings.filter((b) => b.dispute && !b.dispute.resolution).length,
+            providers: s.providers.filter((p) => p.verification === "pending").length,
+            documents: s.providers.reduce((n, p) => n + (p.documents ?? []).filter((d) => d.status === "pending").length, 0),
+          }
+        : NO_BADGES
+    )
+  )
   const config = useMemo(() => ({ ...SITE, nav, ...(user ? { user: { name: user.name, email: user.email } } : {}) }), [user, nav])
   return (
     <ShortcutsProvider
@@ -127,7 +143,7 @@ export function ChronicleShell({ children }: { children: React.ReactNode }) {
       ]}
     >
       <Commands links={links}>
-        <AppShell config={config} badges={{}} actions={<BrandMenu />}>{children}</AppShell>
+        <AppShell config={config} badges={badges} actions={<BrandMenu />}>{children}</AppShell>
       </Commands>
     </ShortcutsProvider>
   )

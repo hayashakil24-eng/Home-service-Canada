@@ -21,7 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/kit/ui-patterns/query-state"
 import { PageHeader } from "@/kit/ui-patterns/page-header"
 import { useNotifications } from "@/features/notifications/store"
-import { cad, earningsSummary, PLATFORM_FEE, type Provider } from "@/lib/hs-data"
+import { cad, earningsSummary, type Provider } from "@/lib/hs-data"
 import { useHS } from "@/lib/hs-store"
 import { type PayoutErrors, type PayoutInput, toPayoutMethod, validatePayout } from "@/lib/payout"
 import { cn } from "@/lib/utils"
@@ -33,9 +33,10 @@ import { useFlash } from "./use-flash"
 export function Earnings() {
   const { me, user } = useMe()
   const bookings = useHS((s) => s.bookings)
+  const fee = useHS((s) => s.settings.platformFee)
   const [confirm, setConfirm] = useState(false)
   if (!me) return <PageSkeleton label="Loading your earnings" />
-  const money = earningsSummary(me.id, bookings, me.payouts)
+  const money = earningsSummary(me.id, bookings, me.payouts, fee)
   const method = me.payoutMethod
   const methodLabel = method ? `${method.type === "bank" ? "Bank" : "Card"} •••• ${method.last4}` : null
 
@@ -50,7 +51,7 @@ export function Earnings() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Earnings"
-        description={`You keep ${100 - PLATFORM_FEE * 100}% of every job. HomeHelp's ${PLATFORM_FEE * 100}% fee covers payments, insurance checks and support.`}
+        description={`You keep ${100 - Math.round(fee * 100)}% of every job. HomeHelp's ${Math.round(fee * 100)}% fee covers payments, insurance checks and support.`}
         actions={
           <AlertDialog open={confirm} onOpenChange={setConfirm}>
             <AlertDialogTrigger render={<Button size="lg" disabled={!method || money.available <= 0} />}>

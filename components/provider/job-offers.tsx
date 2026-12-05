@@ -16,13 +16,14 @@ import { PageSkeleton, useMe } from "./provider-gate"
 export function JobOffers() {
   const { me } = useMe()
   const bookings = useHS((s) => s.bookings)
+  const fee = useHS((s) => s.settings.platformFee)
   if (!me) return <PageSkeleton label="Loading your jobs" />
 
   const jobs = bookings.filter((b) => b.providerId === me.id)
   const offers = jobs.filter((j) => j.status === "offered")
   const active = jobs.filter((j) => NEXT_STATUS[j.status])
   const done = jobs.filter((j) => j.status === "completed").slice(0, 5)
-  const money = earningsSummary(me.id, bookings, me.payouts)
+  const money = earningsSummary(me.id, bookings, me.payouts, fee)
 
   return (
     <div className="flex flex-col gap-8">

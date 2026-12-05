@@ -12,7 +12,19 @@ const HINT: Partial<Record<JobStatus, string>> = {
 }
 
 /** Offered → Accepted → On the way → In progress → Completed. Steps before the current one get a tick. */
-export function JobTimeline({ status }: { status: JobStatus }) {
+export function JobTimeline({ status, cancelReason, refunded }: { status: JobStatus; cancelReason?: string; refunded?: boolean }) {
+  if (status === "cancelled")
+    return (
+      <p className="flex items-center gap-3 rounded-2xl bg-muted p-4 text-sm">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-background text-muted-foreground">
+          <XIcon className="size-4" aria-hidden />
+        </span>
+        <span>
+          HomeHelp cancelled this job{cancelReason ? `: ${cancelReason}` : "."}{" "}
+          {refunded ? "Your deposit is refunded in full within 5 business days." : ""}
+        </span>
+      </p>
+    )
   if (status === "declined")
     return (
       <p className="flex items-center gap-3 rounded-2xl bg-destructive/8 p-4 text-sm">

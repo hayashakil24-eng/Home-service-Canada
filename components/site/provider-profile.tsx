@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast"
 import { useNotifications } from "@/features/notifications/store"
 import { useSession } from "@/lib/auth-store"
 import { useBilling } from "@/lib/billing-store"
-import { cad, depositFor, formatHour, freeSlots, nextDays, type Provider, serviceOf, URGENT_FEE } from "@/lib/hs-data"
+import { cad, depositFor, formatHour, freeSlots, nextDays, type Provider, serviceOf } from "@/lib/hs-data"
 import { useHS, useLoaded } from "@/lib/hs-store"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +26,7 @@ export function ProviderProfile({ id }: { id: string }) {
   const loaded = useLoaded()
   const provider = useHS((s) => s.providers.find((p) => p.id === id))
   if (!loaded) return <ProfileSkeleton />
-  if (!provider || provider.verification !== "approved") return <NotAvailable />
+  if (!provider || provider.verification !== "approved" || provider.suspended) return <NotAvailable />
   return <Profile provider={provider} />
 }
 
@@ -36,7 +36,7 @@ function Profile({ provider: p }: { provider: Provider }) {
   const { user } = useSession()
   const bookings = useHS((s) => s.bookings)
   const allReviews = useHS((s) => s.reviews)
-  const reviews = useMemo(() => allReviews.filter((r) => r.providerId === p.id), [allReviews, p.id])
+  const reviews = useMemo(() => allReviews.filter((r) => r.providerId === p.id && !r.hidden), [allReviews, p.id])
   const [showAll, setShowAll] = useState(false)
 
   const days = useMemo(() => nextDays(7), [])
@@ -53,7 +53,8 @@ function Profile({ provider: p }: { provider: Provider }) {
   // A paid booking with this pro unlocks their contact for this customer.
   const unlockedBooking = user ? bookings.find((b) => b.providerId === p.id && b.customerId === user.id && b.paid && b.status !== "declined") : undefined
   const slots = freeSlots(p, days[dayIdx], bookings)
-  const deposit = depositFor(p, urgent)
+  const urgentFee = useHS((s) => s.settings.urgentFee)
+  const deposit = depositFor(p, urgent, urgentFee)
   const service = serviceOf(p.serviceId)
   const when = hour === null ? null : `${dayIdx === 0 ? "Today" : days[dayIdx].toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" })}, ${formatHour(hour)}`
 
@@ -148,7 +149,7 @@ function Profile({ provider: p }: { provider: Provider }) {
               <h2 id="availability-title" className="text-2xl font-light tracking-tight">Pick a time</h2>
               <label className="flex items-center gap-3 rounded-full border bg-card py-2 ps-4 pe-2 text-sm">
                 <ZapIcon className="size-4 text-urgent" aria-hidden />
-                <span><b>Same-Day Urgent</b> <span className="text-muted-foreground">+{URGENT_FEE * 100}%</span></span>
+                <span><b>Same-Day Urgent</b> <span className="text-muted-foreground">+{Math.round(urgentFee * 100)}%</span></span>
                 <Switch checked={urgent} onCheckedChange={toggleUrgent} aria-label="Same-Day Urgent" />
               </label>
             </div>

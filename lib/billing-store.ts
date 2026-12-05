@@ -9,7 +9,7 @@ export interface Transaction {
   id: string
   userId: string
   bookingId: string
-  kind: "deposit" | "job_payment" | "auto_charge"
+  kind: "deposit" | "job_payment" | "auto_charge" | "refund"
   description: string
   amount: number
   /** e.g. "Visa •••• 4242". */

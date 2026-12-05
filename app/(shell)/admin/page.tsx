@@ -1,9 +1,9 @@
-"use client"
+import type { Metadata } from "next"
 
-import { RoleGate } from "@/components/auth/role-gate"
+import { AdminOverview } from "@/components/admin/overview"
 
-import { AdminPanel } from "./admin-panel"
+export const metadata: Metadata = { title: "Overview" }
 
 export default function Page() {
-  return <RoleGate roles={["admin"]}>{() => <AdminPanel />}</RoleGate>
+  return <AdminOverview />
 }

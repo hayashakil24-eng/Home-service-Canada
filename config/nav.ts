@@ -1,4 +1,4 @@
-import { CalendarClockIcon, FileCheckIcon, GlobeIcon, InboxIcon, ShieldCheckIcon, UserRoundIcon, WalletIcon } from "lucide-react"
+import { CalendarCheckIcon, CalendarClockIcon, FileCheckIcon, FlagIcon, GlobeIcon, InboxIcon, LayoutDashboardIcon, ReceiptIcon, SettingsIcon, ShieldCheckIcon, StarIcon, UserRoundIcon, UsersIcon, WalletIcon } from "lucide-react"
 
 import { ShadcnStoreMark } from "@/components/chronicle/shadcnstore-mark"
 import { BRAND } from "@/config/brand"
@@ -22,9 +22,27 @@ export const PROVIDER_NAV: NavGroup[] = [
 
 export const ADMIN_NAV: NavGroup[] = [
   {
+    label: "Run HomeHelp",
+    items: [
+      { title: "Overview", href: "/admin", icon: LayoutDashboardIcon, shortcut: "o" },
+      { title: "Disputes", href: "/admin/disputes", icon: FlagIcon, shortcut: "x", badge: "disputes" },
+      { title: "Bookings", href: "/admin/bookings", icon: CalendarCheckIcon, shortcut: "b" },
+      { title: "Payments", href: "/admin/payments", icon: ReceiptIcon, shortcut: "m" },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { title: "Providers", href: "/admin/providers", icon: ShieldCheckIcon, shortcut: "p", badge: "providers" },
+      { title: "Documents", href: "/admin/documents", icon: FileCheckIcon, shortcut: "d", badge: "documents" },
+      { title: "Users", href: "/admin/users", icon: UsersIcon, shortcut: "u" },
+      { title: "Reviews", href: "/admin/reviews", icon: StarIcon, shortcut: "r" },
+    ],
+  },
+  {
     label: "HomeHelp",
     items: [
-      { title: "Admin panel", href: "/admin", icon: ShieldCheckIcon, shortcut: "a" },
+      { title: "Settings", href: "/admin/settings", icon: SettingsIcon, shortcut: "s" },
       { title: "Customer site", href: "/", icon: GlobeIcon, shortcut: "h" },
     ],
   },

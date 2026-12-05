@@ -20,6 +20,8 @@ export interface User {
   /** Customer's saved home addresses (Canada only). */
   addresses?: Address[]
   notifyPrefs?: NotifyPrefs
+  /** Blocked by an admin: can't log in until restored. */
+  suspended?: boolean
 }
 
 export interface Address {
@@ -111,8 +113,20 @@ export function seedUsers(): User[] {
     { id: "u-customer", role: "customer", ...DEMO_ACCOUNTS.customer, passwordHash: hash, createdAt },
     { id: "u-provider", role: "provider", ...DEMO_ACCOUNTS.provider, passwordHash: hash, createdAt },
     { id: "u-admin", role: "admin", ...DEMO_ACCOUNTS.admin, passwordHash: hash, createdAt },
+    // Sample accounts so the admin Users page isn't empty. Same demo password.
+    ...SAMPLE_USERS.map((u) => ({ ...u, passwordHash: hash })),
   ]
 }
+
+const SAMPLE_USERS: Omit<User, "passwordHash">[] = [
+  { id: "u-s1", role: "customer", name: "Sara Nguyen", email: "sara.nguyen@example.ca", postal: "M4C 1B5", createdAt: "2026-03-14T15:00:00.000Z" },
+  { id: "u-s2", role: "customer", name: "Ava Singh", email: "ava.singh@example.ca", postal: "K1P 5J2", createdAt: "2026-05-02T15:00:00.000Z" },
+  { id: "u-s3", role: "customer", name: "Isabelle Fortin", email: "i.fortin@example.ca", postal: "H2X 1Y4", createdAt: "2026-08-21T15:00:00.000Z" },
+  { id: "u-s4", role: "customer", name: "Jacob Clarke", email: "jacob.clarke@example.ca", postal: "T2P 1J9", createdAt: "2026-10-09T15:00:00.000Z", suspended: true },
+  { id: "u-s5", role: "provider", name: "Olivia Chen", email: "olivia.chen@example.ca", providerId: "p4", createdAt: "2026-02-11T15:00:00.000Z" },
+  { id: "u-s6", role: "provider", name: "Amara Okafor", email: "amara.okafor@example.ca", providerId: "p6", createdAt: "2026-04-28T15:00:00.000Z" },
+  { id: "u-s7", role: "provider", name: "Noah Gagnon", email: "noah.gagnon@example.ca", providerId: "p3", createdAt: "2026-11-30T15:00:00.000Z" },
+]
 
 /** Step 1 fields (shared by customers and pros). */
 export function validateAccount(input: RegisterInput, users: User[]): RegisterErrors {
@@ -162,6 +176,8 @@ export function checkLogin(users: User[], email: string, password: string, door:
   const user = users.find((u) => u.email === normalizeEmail(email))
   if (!user || user.passwordHash !== mockHash(password)) return { error }
   if ((door === "admin") !== (user.role === "admin")) return { error }
+  // Only said after the right password, so it doesn't reveal which emails exist.
+  if (user.suspended) return { error: "This account is suspended. Contact help@homehelp.example to sort it out." }
   return { user }
 }
 

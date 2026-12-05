@@ -35,7 +35,15 @@ export function JobDetail({ id }: { id: string }) {
   )
 }
 
-function Job({ id, userId, userName }: { id: string; userId: string; userName: string }) {
+function Job({
+  id,
+  userId,
+  userName,
+}: {
+  id: string
+  userId: string
+  userName: string
+}) {
   const loaded = useLoaded(300)
   const paidNow = useSearchParams().get("paid") === "1"
   const booking = useHS((s) =>
@@ -117,7 +125,11 @@ function Job({ id, userId, userName }: { id: string; userId: string; userName: s
         <h2 id="progress" className="mb-5 text-lg font-semibold">
           Job progress
         </h2>
-        <JobTimeline status={booking.status} />
+        <JobTimeline
+          status={booking.status}
+          cancelReason={booking.cancelReason}
+          refunded={booking.refunded}
+        />
       </section>
 
       {booking.status === "completed" && (
@@ -132,19 +144,21 @@ function Job({ id, userId, userName }: { id: string; userId: string; userName: s
         </section>
       )}
 
-      <section
-        aria-labelledby="contact"
-        className="mt-8 rounded-3xl border bg-card p-6"
-      >
-        <h2 id="contact" className="text-lg font-semibold">
-          Contact {first}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Call or email to share details about the job, like photos or access
-          instructions.
-        </p>
-        <UnlockedContact provider={provider} className="mt-4" />
-      </section>
+      {booking.status !== "cancelled" && (
+        <section
+          aria-labelledby="contact"
+          className="mt-8 rounded-3xl border bg-card p-6"
+        >
+          <h2 id="contact" className="text-lg font-semibold">
+            Contact {first}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Call or email to share details about the job, like photos or access
+            instructions.
+          </p>
+          <UnlockedContact provider={provider} className="mt-4" />
+        </section>
+      )}
 
       <section
         aria-labelledby="details"
@@ -190,8 +204,14 @@ function Job({ id, userId, userName }: { id: string; userId: string; userName: s
           </div>
         </dl>
         <p className="mt-4 text-xs text-muted-foreground">
-          The deposit counts toward your final bill. Full refund if {first}{" "}
-          declines.
+          {booking.refunded ? (
+            "This deposit was refunded to your card."
+          ) : (
+            <>
+              The deposit counts toward your final bill. Full refund if {first}{" "}
+              declines.
+            </>
+          )}
         </p>
       </section>
 
@@ -203,17 +223,37 @@ function Job({ id, userId, userName }: { id: string; userId: string; userName: s
           Something wrong?
         </h2>
         {booking.dispute ? (
-          <div className="mt-4 flex gap-3 rounded-2xl bg-destructive/8 p-4 text-sm" role="status">
-            <FlagIcon className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+          <div
+            className="mt-4 flex gap-3 rounded-2xl bg-destructive/8 p-4 text-sm"
+            role="status"
+          >
+            <FlagIcon
+              className="mt-0.5 size-4 shrink-0 text-destructive"
+              aria-hidden
+            />
             <div>
               <p className="font-medium">
                 Issue reported: {booking.dispute.reason}
               </p>
               <p className="mt-1 text-muted-foreground">
                 Sent{" "}
-                {new Date(booking.dispute.at).toLocaleDateString("en-CA", { month: "long", day: "numeric" })}
-                . Our team replies within 1 business day.
+                {new Date(booking.dispute.at).toLocaleDateString("en-CA", {
+                  month: "long",
+                  day: "numeric",
+                })}
+                .{" "}
+                {booking.dispute.resolution
+                  ? booking.dispute.resolution.outcome === "refunded"
+                    ? "Resolved: your deposit is refunded in full within 5 business days."
+                    : "Resolved: no change to the charge."
+                  : "Our team replies within 1 business day."}
               </p>
+              {booking.dispute.resolution?.note && (
+                <p className="mt-2 rounded-xl bg-background/70 p-3">
+                  <span className="font-medium">HomeHelp:</span>{" "}
+                  {booking.dispute.resolution.note}
+                </p>
+              )}
             </div>
           </div>
         ) : (

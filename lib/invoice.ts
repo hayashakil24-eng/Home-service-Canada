@@ -9,6 +9,7 @@ const KIND: Record<Transaction["kind"], string> = {
   deposit: "Booking deposit (1 hour of the pro's rate)",
   job_payment: "Job payment",
   auto_charge: "Automatic charge",
+  refund: "Refund of your booking deposit",
 }
 
 // Brand colours from globals.css (light mode), as RGB for jsPDF.

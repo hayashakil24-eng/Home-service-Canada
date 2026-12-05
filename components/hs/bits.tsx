@@ -79,6 +79,7 @@ const STATUS_STYLE: Record<JobStatus, string> = {
   in_progress: "bg-primary/12 text-primary",
   completed: "bg-success/12 text-success",
   declined: "bg-destructive/10 text-destructive",
+  cancelled: "bg-muted text-muted-foreground",
 }
 
 export function StatusBadge({ status }: { status: JobStatus }) {

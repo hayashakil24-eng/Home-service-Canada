@@ -57,7 +57,17 @@ export const useAuth = create<AuthState>()(
       logout: () => set({ sessionId: null }),
       updateUser: (id, patch) => set((s) => ({ users: s.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) })),
     }),
-    { name: "homehelp-auth", skipHydration: true }
+    {
+      name: "homehelp-auth",
+      version: 1,
+      skipHydration: true,
+      // v1 added sample accounts: keep everyone already saved, add the samples they don't have.
+      migrate: (saved) => {
+        const state = saved as Pick<AuthState, "users" | "sessionId">
+        const have = new Set(state.users.map((u) => u.id))
+        return { ...state, users: [...state.users, ...seedUsers().filter((u) => !have.has(u.id))] } as never
+      },
+    }
   )
 )
 
@@ -67,7 +77,9 @@ export function useSession() {
   useEffect(() => {
     void useAuth.persist.rehydrate()?.then(() => setReady(true))
   }, [])
-  const user = useAuth((s) => s.users.find((u) => u.id === s.sessionId))
+  const found = useAuth((s) => s.users.find((u) => u.id === s.sessionId))
+  // A suspended account counts as logged out everywhere.
+  const user = found?.suspended ? undefined : found
   return { user: ready ? user : undefined, ready }
 }
 

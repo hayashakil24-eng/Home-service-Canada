@@ -1,7 +1,7 @@
 # plan.md: HomeHelp Canada frontend rebuild
 
 > Status (updated 2026-12-05). Work one milestone at a time, show screenshots, wait for Haya's "go".
-> Branch: `redesign` (nothing committed yet; `main` = old version backup).
+> Branch: `main` (M0–M6 + photos committed; admin dashboard not committed yet).
 
 | # | Milestone | Status |
 |---|---|---|
@@ -12,7 +12,8 @@
 | 4 | Unlock & payment flow (add card dialog, deposit, contact unlock, job offer) | ✅ Done |
 | 5 | Customer area: /jobs, /jobs/[id], /billing, /account, notifications | ✅ Done |
 | 6 | Provider dashboard: 5 sections + admin document review | ✅ Done (waiting for Haya's review) |
-| 7 | Polish + update spec.md | ⏭ NEXT |
+| 6b | Admin dashboard: 9 sidebar pages (Overview, Disputes, Bookings, Payments, Providers, Documents, Users, Reviews, Settings) | ✅ Done (waiting for Haya's review) |
+| 7 | Polish + update spec.md (page sweep still needs Haya's OK to run) | ⏭ NEXT |
 
 ## Key decisions
 - Payment = option A: booking deposit = 1 hour of pro's rate (`depositFor()` in lib/hs-data.ts). It unlocks contact + sends job offer.
@@ -67,3 +68,13 @@ Admin (`/admin`): keep the current panel. Add a document review tab where the ad
   4. Admin login → approve a document.
   5. Check light/dark mode and phone width for each page.
 - Show Haya the screenshots after each milestone before starting the next one.
+
+## Admin dashboard (6b) notes
+- Pages: `app/(shell)/admin/*`, components in `components/admin/*`, guarded by `AdminGate` in the admin layout. Sidebar = `ADMIN_NAV` (config/nav.ts) with count badges for disputes / pending pros / pending documents.
+- Actions that notify people live in `lib/admin-actions.ts` (resolve dispute, cancel booking, suspend). Refunds also add a "refund" line to the customer's billing.
+- Settings (platform fee, urgent fee) are in the store (`settings`) and used by the profile deposit, pro earnings and admin numbers. `PLATFORM_FEE`/`URGENT_FEE` are only defaults now.
+- Suspended user: login refused (message only after the right password); a suspended pro is hidden from search and their profile.
+- Hidden reviews are left out of the public profile.
+- Store versions: `homehelp-demo` v6 (resets demo data), `homehelp-auth` v1 (keeps saved users, adds sample accounts).
+- Payments page is built from bookings + payouts (mock). Real version: Stripe Connect.
+- Needs Haya's review: suspend, refunds and payments (accounts + money).

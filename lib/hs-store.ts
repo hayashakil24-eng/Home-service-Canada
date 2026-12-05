@@ -4,13 +4,19 @@ import { useEffect, useState } from "react"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-import { SEED_BOOKINGS, SEED_PROVIDERS, type Booking, type Dispute, type DocKind, type DocStatus, type JobStatus, type ProviderDoc, type Provider, type Review, type Verification } from "./hs-data"
+import { DEFAULT_SETTINGS, SEED_BOOKINGS, SEED_PROVIDERS, type Settings, type Booking, type Dispute, type DocKind, type DocStatus, type JobStatus, type ProviderDoc, type Provider, type Review, type Verification } from "./hs-data"
 import { SEED_REVIEWS } from "./hs-reviews"
 
 interface HSState {
   providers: Provider[]
   bookings: Booking[]
   reviews: Review[]
+  settings: Settings
+  updateSettings: (patch: Partial<Settings>) => void
+  setReviewHidden: (id: string, hidden: boolean) => void
+  resolveDispute: (bookingId: string, outcome: "refunded" | "no_action", note: string) => void
+  /** Admin cancels a job. `refund` sends the deposit back. */
+  cancelBooking: (bookingId: string, reason: string, refund: boolean) => void
   addBooking: (b: Omit<Booking, "id" | "status" | "createdAt">) => Booking
   setStatus: (id: string, status: JobStatus) => void
   setVerification: (providerId: string, v: Verification) => void
@@ -33,6 +39,21 @@ export const useHS = create<HSState>()(
       providers: SEED_PROVIDERS,
       bookings: SEED_BOOKINGS,
       reviews: SEED_REVIEWS,
+      settings: DEFAULT_SETTINGS,
+      updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
+      setReviewHidden: (id, hidden) => set((s) => ({ reviews: s.reviews.map((r) => (r.id === id ? { ...r, hidden } : r)) })),
+      resolveDispute: (bookingId, outcome, note) =>
+        set((s) => ({
+          bookings: s.bookings.map((b) =>
+            b.id === bookingId && b.dispute
+              ? { ...b, refunded: b.refunded || outcome === "refunded", refundedAt: b.refundedAt ?? (outcome === "refunded" ? new Date().toISOString() : undefined), dispute: { ...b.dispute, resolution: { outcome, note, at: new Date().toISOString() } } }
+              : b
+          ),
+        })),
+      cancelBooking: (bookingId, reason, refund) =>
+        set((s) => ({
+          bookings: s.bookings.map((b) => (b.id === bookingId ? { ...b, status: "cancelled", cancelReason: reason, refunded: b.refunded || refund, refundedAt: b.refundedAt ?? (refund ? new Date().toISOString() : undefined) } : b)),
+        })),
       addBooking: (b) => {
         const booking: Booking = { ...b, id: `b${Date.now().toString().slice(-6)}`, status: "offered", createdAt: new Date().toISOString() }
         set((s) => ({ bookings: [booking, ...s.bookings] }))
@@ -84,9 +105,9 @@ export const useHS = create<HSState>()(
       openDispute: (bookingId, d) =>
         set((s) => ({ bookings: s.bookings.map((b) => (b.id === bookingId ? { ...b, dispute: { ...d, at: new Date().toISOString() } } : b)) })),
       addProvider: (p) => set((s) => ({ providers: [...s.providers, p] })),
-      reset: () => set({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS }),
+      reset: () => set({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS, settings: DEFAULT_SETTINGS }),
     }),
-    { name: "homehelp-demo", version: 4, skipHydration: true, migrate: () => ({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS }) as never }
+    { name: "homehelp-demo", version: 6, skipHydration: true, migrate: () => ({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS, settings: DEFAULT_SETTINGS }) as never }
   )
 )
 

@@ -32,6 +32,7 @@ const KIND_LABEL: Record<Transaction["kind"], string> = {
   deposit: "Booking deposit",
   job_payment: "Job payment",
   auto_charge: "Auto-charge",
+  refund: "Refund",
 }
 
 export function BillingPage() {
@@ -78,9 +79,9 @@ function Billing({ user }: { user: User }) {
                         {formatDate(t.at)} · {t.cardLabel}
                       </p>
                     </div>
-                    <p className="font-semibold tabular-nums">{cad(t.amount)}</p>
+                    <p className="font-semibold tabular-nums">{t.kind === "refund" ? <span className="text-success">−{cad(t.amount)}</span> : cad(t.amount)}</p>
                   </div>
-                  <InvoiceButton tx={t} user={user} className="mt-3 w-full" />
+                  {t.kind !== "refund" && <InvoiceButton tx={t} user={user} className="mt-3 w-full" />}
                 </li>
               ))}
             </ul>
@@ -104,9 +105,9 @@ function Billing({ user }: { user: User }) {
                         <span className="block text-xs text-muted-foreground">{KIND_LABEL[t.kind]} · {invoiceNumber(t)}</span>
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">{t.cardLabel}</TableCell>
-                      <TableCell className="text-right font-medium tabular-nums">{cad(t.amount)}</TableCell>
+                      <TableCell className="text-right font-medium tabular-nums">{t.kind === "refund" ? <span className="text-success">−{cad(t.amount)}</span> : cad(t.amount)}</TableCell>
                       <TableCell className="pe-5 text-right">
-                        <InvoiceButton tx={t} user={user} />
+                        {t.kind === "refund" ? <span className="text-xs text-muted-foreground">No invoice</span> : <InvoiceButton tx={t} user={user} />}
                       </TableCell>
                     </TableRow>
                   ))}

@@ -36,6 +36,7 @@ export function SearchResults() {
     const list = providers.filter(
       (p) =>
         p.verification === "approved" &&
+        !p.suspended &&
         (!f.service || p.serviceId === f.service || !!p.services?.includes(f.service)) &&
         p.hourlyRate <= f.maxRate &&
         p.rating >= f.minRating &&
