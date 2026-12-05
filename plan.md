@@ -13,7 +13,7 @@
 | 5 | Customer area: /jobs, /jobs/[id], /billing, /account, notifications | ✅ Done |
 | 6 | Provider dashboard: 5 sections + admin document review | ✅ Done (waiting for Haya's review) |
 | 6b | Admin dashboard: 9 sidebar pages (Overview, Disputes, Bookings, Payments, Providers, Documents, Users, Reviews, Settings) | ✅ Done (waiting for Haya's review) |
-| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep, document viewer, customer sweep. Next: provider → admin sweep, tests (postal, auth store), journey screenshots | 🔄 In progress |
+| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep, document viewer, customer sweep, provider sweep (no fixes needed). Next: admin sweep, tests (postal, auth store), journey screenshots | 🔄 In progress |
 
 ## Key decisions
 - Payment = option A: booking deposit = 1 hour of pro's rate (`depositFor()` in lib/hs-data.ts). It unlocks contact + sends job offer.
