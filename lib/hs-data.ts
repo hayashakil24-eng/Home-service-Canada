@@ -107,7 +107,7 @@ export interface Booking {
   id: string
   providerId: string
   customerName: string
-  /** The customer account that booked (bookings made on the site). Seed bookings have none. */
+  /** The customer account that booked (bookings made on the site). Only the demo customer's seed bookings have one. */
   customerId?: string
   postal: string
   date: string // YYYY-MM-DD
@@ -180,7 +180,7 @@ export const SEED_PROVIDERS: Provider[] = [
     documents: [
       { kind: "id", fileName: "drivers-licence.jpg", size: 812_000, status: "verified", uploadedAt: "2026-09-02T15:00:00.000Z" },
       { kind: "licence", fileName: "plumber-certificate-309A.pdf", size: 240_000, status: "verified", uploadedAt: "2026-09-02T15:05:00.000Z" },
-      { kind: "insurance", fileName: "liability-2027.pdf", size: 198_000, status: "pending", uploadedAt: "2026-12-01T18:20:00.000Z" },
+      // Insurance left empty on purpose: the demo shows the upload card.
     ],
     payoutMethod: { type: "bank", holder: "Liam Tremblay", last4: "6789" },
     payouts: [{ id: "po1", amount: 171, to: "Bank •••• 6789", at: "2026-11-28T14:00:00.000Z" }],
@@ -209,6 +209,8 @@ const day = (offset: number) => {
   return toISODate(d)
 }
 
+const EMMA = { customerId: "u-customer", customerName: "Emma Brown", postal: "M5V 2T6", paid: true } as const
+
 export const SEED_BOOKINGS: Booking[] = [
   // Older jobs so the admin overview, payments and disputes have something to show.
   { id: "b0801", providerId: "p2", customerName: "Isabelle Fortin", postal: "H2X 1Y4", date: day(-12), hour: 9, urgent: false, status: "completed", total: 170, createdAt: day(-13) },
@@ -223,7 +225,13 @@ export const SEED_BOOKINGS: Booking[] = [
   { id: "b0808", providerId: "p11", customerName: "Ethan Blake", postal: "H3B 2Y5", date: day(-2), hour: 7, urgent: true, status: "completed", total: 62.5, createdAt: day(-2) },
   { id: "b0901", providerId: "p1", customerName: "Grace Lin", postal: "M4W 1A8", date: day(-9), hour: 10, urgent: false, status: "completed", total: 190, createdAt: day(-10) },
   { id: "b0902", providerId: "p1", customerName: "Omar Haddad", postal: "M6G 2L7", date: day(-4), hour: 15, urgent: false, status: "completed", total: 285, createdAt: day(-5) },
-  { id: "b1001", providerId: "p1", customerName: "Emma Brown", postal: "M5V 2T6", date: day(0), hour: 14, urgent: true, status: "offered", total: 118.75, createdAt: day(0) },
+  // Emma Brown = the demo customer (emma@homehelp.demo): one job in every status so her dashboard is full.
+  { id: "b0809", providerId: "p3", ...EMMA, date: day(-8), hour: 11, urgent: false, status: "cancelled", total: 70, deposit: 70, refunded: true, refundedAt: day(-9), cancelReason: "The customer asked to cancel.", createdAt: day(-10) },
+  { id: "b0903", providerId: "p2", ...EMMA, date: day(-6), hour: 9, urgent: false, status: "completed", total: 85, deposit: 85, createdAt: day(-8) },
+  { id: "b0905", providerId: "p1", ...EMMA, date: day(-1), hour: 10, urgent: false, status: "completed", total: 95, deposit: 95, createdAt: day(-3) },
+  { id: "b1001", providerId: "p1", ...EMMA, date: day(0), hour: 14, urgent: true, status: "offered", total: 118.75, deposit: 118.75, createdAt: day(0) },
+  { id: "b1006", providerId: "p10", ...EMMA, date: day(2), hour: 10, urgent: false, status: "accepted", total: 98, deposit: 98, createdAt: day(-2) },
+  { id: "b1007", providerId: "p12", ...EMMA, date: day(0), hour: 16, urgent: false, status: "on_the_way", total: 45, deposit: 45, createdAt: day(-1) },
   { id: "b1002", providerId: "p1", customerName: "Lucas Lee", postal: "M4C 1B5", date: day(1), hour: 10, urgent: false, status: "accepted", total: 95, createdAt: day(-1) },
   { id: "b1003", providerId: "p4", customerName: "Chloé Pelletier", postal: "V6B 1A1", date: day(2), hour: 9, urgent: false, status: "in_progress", total: 110, createdAt: day(-2) },
   { id: "b1004", providerId: "p6", customerName: "Ava Singh", postal: "K1P 5J2", date: day(-1), hour: 13, urgent: false, status: "completed", total: 45, createdAt: day(-3) },

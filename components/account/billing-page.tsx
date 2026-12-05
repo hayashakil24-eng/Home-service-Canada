@@ -131,21 +131,21 @@ function Billing({ user }: { user: User }) {
         ) : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {cards.map((c, i) => (
-              <li key={c.id} className="flex items-center gap-4 rounded-3xl border bg-card p-4">
+              <li key={c.id} className="flex items-center gap-3 rounded-3xl border bg-card p-4 sm:gap-4">
                 <span className="grid h-10 w-14 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold tracking-wide text-primary-foreground uppercase">
-                  {BRAND_LABEL[c.brand].slice(0, 4)}
+                  {c.brand === "mastercard" ? "MC" : BRAND_LABEL[c.brand].slice(0, 4)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 font-medium">
+                  <p className="flex items-center gap-2 font-medium whitespace-nowrap">
                     •••• {c.last4}
                     {i === 0 && <Badge variant="secondary">Default</Badge>}
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm whitespace-nowrap text-muted-foreground">
                     Expires {String(c.expMonth).padStart(2, "0")}/{String(c.expYear).slice(-2)}
                   </p>
                 </div>
                 {i > 0 && (
-                  <Button variant="ghost" size="sm" className="rounded-full" onClick={() => useBilling.getState().makeDefault(c.id)}>
+                  <Button variant="ghost" size="sm" className="shrink-0 rounded-full px-2.5" onClick={() => useBilling.getState().makeDefault(c.id)}>
                     Make default
                   </Button>
                 )}

@@ -13,7 +13,7 @@
 | 5 | Customer area: /jobs, /jobs/[id], /billing, /account, notifications | ✅ Done |
 | 6 | Provider dashboard: 5 sections + admin document review | ✅ Done (waiting for Haya's review) |
 | 6b | Admin dashboard: 9 sidebar pages (Overview, Disputes, Bookings, Payments, Providers, Documents, Users, Reviews, Settings) | ✅ Done (waiting for Haya's review) |
-| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep, document viewer, customer sweep, provider sweep (no fixes needed). Next: admin sweep, tests (postal, auth store), journey screenshots | 🔄 In progress |
+| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep, document viewer, customer sweep, provider sweep (no fixes needed), admin sweep (swipe hint now shows on tablet too), auth store tests (`lib/auth-store.test.ts`; postal + login were already tested). Next: full journey screenshots | 🔄 In progress |
 
 ## Key decisions
 - Payment = option A: booking deposit = 1 hour of pro's rate (`depositFor()` in lib/hs-data.ts). It unlocks contact + sends job offer.
@@ -26,6 +26,7 @@
 - Milestone 6: pro pages live in `components/provider/*`, guarded once in `app/(shell)/provider/layout.tsx` (`ProviderGate`, `useMe()`). Sidebar is per role (`navFor()` in config/nav.ts). Provider now has `services[]`, `photoName`, `documents[]`, `payoutMethod` (last 4 only), `payouts[]`. Availability grid saves `slots` per day (`openHours()` in lib/hs-data.ts). Earnings = completed jobs minus 10% `PLATFORM_FEE` (`earningsSummary()`). Admin "Documents" tab: `components/admin/doc-review.tsx`. Demo store is version 4 (old saved demo data resets once).
 - Gotcha: `AlertDialogAction` does not close the dialog by itself; control `open` when the action keeps the dialog mounted.
 - Documents: uploads now save a small `previewUrl` (image shrunk to 1200px JPEG, PDF only if ≤1 MB; `makeDocPreview()` in lib/doc-file.ts). Admin + pro open it in `components/hs/doc-viewer.tsx` (Approve/Reject inside). Seed docs have no file → "Sample document" card. Real version: private Supabase Storage bucket + signed URLs, admin only.
+- Demo data for the client demo: Emma (demo customer) has 6 jobs in every status (b0809 cancelled+refunded, b0903 completed+reviewed, b0905 completed waiting for a review, b1001 offered, b1006 accepted, b1007 on the way), 2 saved cards, 7 payments, 5 notifications, 2 addresses (`lib/demo-customer.ts` + `SEED_BOOKINGS`). Liam's Insurance slot is empty on purpose (shows the upload card). Store versions: demo v7, auth v2, billing v1, notifications v1 (old browser data resets once).
 - Not built yet (ideas): an "Add card" button on /billing (cards are added while booking for now).
 - Photos: drop files in public/images/ (names in docs/image-credits.md); Unsplash script download was blocked, Haya adds them by hand.
 

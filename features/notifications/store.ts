@@ -4,6 +4,7 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
 import type { InboxNotification } from "@/kit/notifications/notifications-inbox"
+import { demoNotifications } from "@/lib/demo-customer"
 
 /** A notification for one signed-in user. The bell drawer and /notifications page arrive in Milestone 5. */
 export type UserNotification = Omit<InboxNotification, "icon"> & {
@@ -19,7 +20,7 @@ interface NotificationState {
 export const useNotifications = create<NotificationState>()(
   persist(
     (set) => ({
-      items: [],
+      items: demoNotifications(),
       add: (n) =>
         set((s) => ({
           items: [
@@ -41,6 +42,7 @@ export const useNotifications = create<NotificationState>()(
           ),
         })),
     }),
-    { name: "homehelp-notifications", skipHydration: true }
+    // v1 adds the demo customer's notifications (old saved data resets once).
+    { name: "homehelp-notifications", version: 1, skipHydration: true, migrate: () => ({ items: demoNotifications() }) as never }
   )
 )

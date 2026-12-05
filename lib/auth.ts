@@ -2,6 +2,7 @@
 // ⚠️ NOT real security: everything lives in the browser. Swap for Supabase Auth before launch.
 
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/config/demo-accounts"
+import { DEMO_ADDRESSES } from "@/lib/demo-customer"
 import { normalizePostal, type ServiceId } from "@/lib/hs-data"
 
 export type Role = "customer" | "provider" | "admin"
@@ -110,7 +111,7 @@ export function seedUsers(): User[] {
   const createdAt = "2026-01-01T00:00:00.000Z"
   const hash = mockHash(DEMO_PASSWORD)
   return [
-    { id: "u-customer", role: "customer", ...DEMO_ACCOUNTS.customer, passwordHash: hash, createdAt },
+    { id: "u-customer", role: "customer", ...DEMO_ACCOUNTS.customer, passwordHash: hash, createdAt, addresses: DEMO_ADDRESSES },
     { id: "u-provider", role: "provider", ...DEMO_ACCOUNTS.provider, passwordHash: hash, createdAt },
     { id: "u-admin", role: "admin", ...DEMO_ACCOUNTS.admin, passwordHash: hash, createdAt },
     // Sample accounts so the admin Users page isn't empty. Same demo password.

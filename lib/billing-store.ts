@@ -4,6 +4,7 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
 import type { SavedCard } from "./card"
+import { demoCards, demoTransactions } from "./demo-customer"
 
 export interface Transaction {
   id: string
@@ -31,8 +32,8 @@ interface BillingState {
 export const useBilling = create<BillingState>()(
   persist(
     (set) => ({
-      cards: [],
-      transactions: [],
+      cards: demoCards(),
+      transactions: demoTransactions(),
       addCard: (c) => set((s) => ({ cards: [...s.cards, c] })),
       removeCard: (id) => set((s) => ({ cards: s.cards.filter((c) => c.id !== id) })),
       makeDefault: (id) =>
@@ -50,6 +51,7 @@ export const useBilling = create<BillingState>()(
         return tx
       },
     }),
-    { name: "homehelp-billing", skipHydration: true }
+    // v1 adds the demo customer's cards + payments (old saved data resets once).
+    { name: "homehelp-billing", version: 1, skipHydration: true, migrate: () => ({ cards: demoCards(), transactions: demoTransactions() }) as never }
   )
 )

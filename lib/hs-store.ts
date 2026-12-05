@@ -107,7 +107,7 @@ export const useHS = create<HSState>()(
       addProvider: (p) => set((s) => ({ providers: [...s.providers, p] })),
       reset: () => set({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS, settings: DEFAULT_SETTINGS }),
     }),
-    { name: "homehelp-demo", version: 6, skipHydration: true, migrate: () => ({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS, settings: DEFAULT_SETTINGS }) as never }
+    { name: "homehelp-demo", version: 7, skipHydration: true, migrate: () => ({ providers: SEED_PROVIDERS, bookings: SEED_BOOKINGS, reviews: SEED_REVIEWS, settings: DEFAULT_SETTINGS }) as never }
   )
 )
 

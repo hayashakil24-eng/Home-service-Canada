@@ -59,13 +59,16 @@ export const useAuth = create<AuthState>()(
     }),
     {
       name: "homehelp-auth",
-      version: 1,
+      version: 2,
       skipHydration: true,
       // v1 added sample accounts: keep everyone already saved, add the samples they don't have.
-      migrate: (saved) => {
+      // v2 gives the demo customer saved addresses (her seed account is refreshed once).
+      migrate: (saved, version) => {
         const state = saved as Pick<AuthState, "users" | "sessionId">
-        const have = new Set(state.users.map((u) => u.id))
-        return { ...state, users: [...state.users, ...seedUsers().filter((u) => !have.has(u.id))] } as never
+        const seeds = seedUsers()
+        const users = version < 2 ? state.users.map((u) => (u.id === "u-customer" ? (seeds.find((s) => s.id === u.id) ?? u) : u)) : state.users
+        const have = new Set(users.map((u) => u.id))
+        return { ...state, users: [...users, ...seeds.filter((u) => !have.has(u.id))] } as never
       },
     }
   )

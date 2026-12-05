@@ -45,3 +45,6 @@ export const SEED_REVIEWS: Review[] = SEED_PROVIDERS.filter((p) => p.reviewCount
     return { id: `r-${p.id}-${j}`, providerId: p.id, author, city, rating: j === 2 && p.rating < 4.7 ? 4 : 5, text, date: daysAgo(4 + j * 11 + i) }
   })
 )
+
+// The demo customer's own review of booking b0903, so /jobs/b0903 shows "Your review".
+SEED_REVIEWS.unshift({ id: "r-emma-b0903", providerId: "p2", bookingId: "b0903", author: "Emma B.", city: "Mississauga, ON", rating: 5, text: "Priya fixed our slow kitchen drain in under an hour and showed me how to keep it clear. Very professional.", date: daysAgo(5) })
