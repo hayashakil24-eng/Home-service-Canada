@@ -1,7 +1,7 @@
 # plan.md: HomeHelp Canada frontend rebuild
 
 > Status (updated 2026-12-05). Work one milestone at a time, show screenshots, wait for Haya's "go".
-> Branch: `main` (M0–M6 + photos committed; admin dashboard not committed yet).
+> Branch: `main`. Milestones 0–7 are done and committed.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -13,7 +13,7 @@
 | 5 | Customer area: /jobs, /jobs/[id], /billing, /account, notifications | ✅ Done |
 | 6 | Provider dashboard: 5 sections + admin document review | ✅ Done (waiting for Haya's review) |
 | 6b | Admin dashboard: 9 sidebar pages (Overview, Disputes, Bookings, Payments, Providers, Documents, Users, Reviews, Settings) | ✅ Done (waiting for Haya's review) |
-| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep, document viewer, customer sweep, provider sweep (no fixes needed), admin sweep (swipe hint now shows on tablet too), auth store tests (`lib/auth-store.test.ts`; postal + login were already tested). Next: full journey screenshots | 🔄 In progress |
+| 7 | Polish + update spec.md, loading/error states, sweeps of every area, auth store tests, client demo data, full journey checked (register → book → pro completes → review → invoice → admin approves) | ✅ Done |
 
 ## Key decisions
 - Payment = option A: booking deposit = 1 hour of pro's rate (`depositFor()` in lib/hs-data.ts). It unlocks contact + sends job offer.
