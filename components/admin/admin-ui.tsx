@@ -88,7 +88,7 @@ export function FilterChips<T extends string>({
 export function TableCard({ children }: { children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-xs text-muted-foreground sm:hidden">Swipe the table sideways to see more →</p>
+      <p className="mb-2 text-xs text-muted-foreground xl:hidden">Swipe the table sideways to see more →</p>
       <div className="overflow-x-auto rounded-xl border bg-card [&_table]:min-w-[44rem]">{children}</div>
     </div>
   )
