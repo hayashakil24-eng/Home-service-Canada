@@ -1,12 +1,13 @@
 "use client"
 
-import { CheckCircle2Icon, ClockIcon, FileTextIcon, ShieldAlertIcon, UploadCloudIcon, XCircleIcon } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { CheckCircle2Icon, ClockIcon, EyeIcon, ShieldAlertIcon, UploadCloudIcon, XCircleIcon } from "lucide-react"
+import { useRef, useState } from "react"
 
+import { DocThumb, DocViewer } from "@/components/hs/doc-viewer"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/kit/ui-patterns/page-header"
-import { checkDocFile, DOC_TYPES } from "@/lib/doc-file"
+import { checkDocFile, DOC_TYPES, makeDocPreview } from "@/lib/doc-file"
 import { DOC_KINDS, type DocKind, type DocStatus, type ProviderDoc } from "@/lib/hs-data"
 import { useHS } from "@/lib/hs-store"
 import { cn } from "@/lib/utils"
@@ -30,7 +31,7 @@ export function Documents() {
           <DocCard key={k.id} providerId={me.id} kind={k} doc={docs.find((d) => d.kind === k.id)} />
         ))}
       </div>
-      <p className="text-sm text-muted-foreground">Demo: only the file name and size are saved. Real files will be stored securely once the backend is connected.</p>
+      <p className="text-sm text-muted-foreground">Demo: a small copy of each file is saved in this browser so the review team can look at it. Real files will be stored in a private, secure bucket once the backend is connected.</p>
     </div>
   )
 }
@@ -38,17 +39,29 @@ export function Documents() {
 function DocCard({ providerId, kind, doc }: { providerId: string; kind: (typeof DOC_KINDS)[number]; doc?: ProviderDoc }) {
   const [drag, setDrag] = useState(false)
   const [error, setError] = useState("")
-  const [preview, setPreview] = useState<string | null>(null)
+  const [note, setNote] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [viewing, setViewing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
-  function take(file: File | undefined) {
+  async function take(file: File | undefined) {
     if (!file) return
     const problem = checkDocFile(file)
     setError(problem ?? "")
+    setNote("")
     if (problem) return
-    setPreview(file.type.startsWith("image/") ? URL.createObjectURL(file) : null)
-    useHS.getState().uploadDoc(providerId, { kind: kind.id as DocKind, fileName: file.name, size: file.size })
+    setBusy(true)
+    const previewUrl = await makeDocPreview(file)
+    const base = { kind: kind.id as DocKind, fileName: file.name, size: file.size }
+    try {
+      useHS.getState().uploadDoc(providerId, { ...base, previewUrl })
+    } catch {
+      // Browser storage is full: keep the upload, drop the preview.
+      useHS.getState().uploadDoc(providerId, base)
+      setNote("Uploaded, but this browser has no room left for a preview.")
+    }
+    if (!previewUrl) setNote("Uploaded. This file is too big to preview in the demo (PDFs up to 1 MB).")
+    setBusy(false)
   }
 
   const canUpload = !doc || doc.status === "rejected" || doc.status === "pending"
@@ -64,18 +77,17 @@ function DocCard({ providerId, kind, doc }: { providerId: string; kind: (typeof 
 
       {doc && (
         <div className="flex items-center gap-3 rounded-lg bg-muted/60 p-3">
-          {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- local preview (blob: URL)
-            <img src={preview} alt={`Preview of ${doc.fileName}`} className="size-12 rounded-md object-cover" />
-          ) : (
-            <span className="grid size-12 shrink-0 place-items-center rounded-md bg-background text-muted-foreground"><FileTextIcon className="size-5" aria-hidden /></span>
-          )}
-          <div className="min-w-0 text-sm">
+          <DocThumb doc={doc} className="bg-background" />
+          <div className="min-w-0 flex-1 text-sm">
             <p className="truncate font-medium">{doc.fileName}</p>
             <p className="text-muted-foreground">{formatSize(doc.size)} · uploaded {new Date(doc.uploadedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}</p>
           </div>
+          <Button type="button" size="icon-sm" variant="ghost" onClick={() => setViewing(true)} aria-label={`View ${kind.label}`} title="View file">
+            <EyeIcon aria-hidden />
+          </Button>
         </div>
       )}
+      <DocViewer open={viewing} onOpenChange={setViewing} doc={doc ?? null} title={kind.label} description={doc?.fileName} />
 
       {doc?.status === "rejected" && doc.reason && (
         <p className="flex gap-2 rounded-lg bg-destructive/8 p-3 text-sm">
@@ -94,8 +106,8 @@ function DocCard({ providerId, kind, doc }: { providerId: string; kind: (typeof 
           <UploadCloudIcon className="size-6 text-muted-foreground" aria-hidden />
           <p className="text-sm">
             <span className="hidden md:inline">Drag a file here, or </span>
-            <Button type="button" variant="link" className="h-auto p-0 align-baseline" onClick={() => input.current?.click()}>
-              {doc ? "upload a new file" : "choose a file"}
+            <Button type="button" variant="link" className="h-auto p-0 align-baseline" disabled={busy} onClick={() => input.current?.click()}>
+              {busy ? "Saving…" : doc ? "upload a new file" : "choose a file"}
             </Button>
           </p>
           <p className="text-xs text-muted-foreground">PDF, JPG, PNG or WebP · up to 10 MB</p>
@@ -103,6 +115,7 @@ function DocCard({ providerId, kind, doc }: { providerId: string; kind: (typeof 
         </div>
       )}
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+      {note && <p role="status" className="text-sm text-muted-foreground">{note}</p>}
     </section>
   )
 }

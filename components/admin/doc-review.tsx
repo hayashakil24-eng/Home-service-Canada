@@ -1,8 +1,9 @@
 "use client"
 
-import { CheckIcon, FileCheckIcon, FileTextIcon, XIcon } from "lucide-react"
+import { CheckIcon, EyeIcon, FileCheckIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 
+import { DocThumb, DocViewer } from "@/components/hs/doc-viewer"
 import { DocBadge } from "@/components/provider/documents"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -21,9 +22,13 @@ type Row = { provider: Provider; doc: ProviderDoc }
 export function DocReview() {
   const providers = useHS((s) => s.providers)
   const [rejecting, setRejecting] = useState<Row | null>(null)
+  // Remember which doc is open by id, so the dialog shows the latest status after Approve.
+  const [viewing, setViewing] = useState<{ providerId: string; kind: DocKind } | null>(null)
   const rows: Row[] = providers
     .flatMap((provider) => (provider.documents ?? []).map((doc) => ({ provider, doc })))
     .sort((a, b) => Number(b.doc.status === "pending") - Number(a.doc.status === "pending") || b.doc.uploadedAt.localeCompare(a.doc.uploadedAt))
+
+  const open = viewing && rows.find((r) => r.provider.id === viewing.providerId && r.doc.kind === viewing.kind)
 
   if (!rows.length) return <EmptyState icon={FileCheckIcon} title="No documents yet" description="Documents that pros upload show up here for review." className="rounded-xl border border-dashed py-12" />
 
@@ -32,9 +37,14 @@ export function DocReview() {
       <ul className="divide-y rounded-xl border bg-card">
         {rows.map(({ provider, doc }) => (
           <li key={`${provider.id}-${doc.kind}`} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-            <span className="hidden size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground sm:grid">
-              <FileTextIcon className="size-5" aria-hidden />
-            </span>
+            <button
+              type="button"
+              onClick={() => setViewing({ providerId: provider.id, kind: doc.kind })}
+              className="hidden rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:block"
+              aria-label={`View ${provider.name}'s ${label(doc.kind).toLowerCase()}`}
+            >
+              <DocThumb doc={doc} />
+            </button>
             <div className="min-w-0 flex-1">
               <p className="font-medium">
                 {provider.name} <span className="font-normal text-muted-foreground">· {label(doc.kind)}</span>
@@ -45,7 +55,10 @@ export function DocReview() {
               {doc.status === "rejected" && doc.reason && <p className="mt-1 text-xs text-destructive">Reason: {doc.reason}</p>}
             </div>
             <DocBadge status={doc.status} />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="ghost" onClick={() => setViewing({ providerId: provider.id, kind: doc.kind })}>
+                <EyeIcon /> View
+              </Button>
               {doc.status !== "rejected" && (
                 <Button size="sm" variant="outline" onClick={() => setRejecting({ provider, doc })}>
                   <XIcon /> Reject
@@ -60,6 +73,36 @@ export function DocReview() {
           </li>
         ))}
       </ul>
+      <DocViewer
+        open={!!open}
+        onOpenChange={(o) => !o && setViewing(null)}
+        doc={open ? open.doc : null}
+        title={open ? `${open.provider.name} · ${label(open.doc.kind)}` : ""}
+        description={
+          open && (
+            <span className="flex flex-wrap items-center gap-2">
+              {open.doc.fileName} · uploaded {new Date(open.doc.uploadedAt).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}
+              <DocBadge status={open.doc.status} />
+            </span>
+          )
+        }
+        actions={
+          open && (
+            <>
+              {open.doc.status !== "rejected" && (
+                <Button variant="outline" onClick={() => { setRejecting(open); setViewing(null) }}>
+                  <XIcon /> Reject
+                </Button>
+              )}
+              {open.doc.status !== "verified" && (
+                <Button onClick={() => review(open.provider, open.doc.kind, "verified")}>
+                  <CheckIcon /> Approve
+                </Button>
+              )}
+            </>
+          )
+        }
+      />
       <RejectDialog row={rejecting} onClose={() => setRejecting(null)} />
     </>
   )

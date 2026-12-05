@@ -17,13 +17,15 @@ export type DocStatus = "pending" | "verified" | "rejected"
 
 export interface ProviderDoc {
   kind: DocKind
-  /** Only the name and size are kept (mock). Real files go to Supabase Storage later. */
+  /** Mock: name, size and a small preview are kept in localStorage. Real files go to a private Supabase Storage bucket later. */
   fileName: string
   size: number
   status: DocStatus
   /** Why the admin rejected it, shown to the pro. */
   reason?: string
   uploadedAt: string
+  /** Small copy of the file as a data URL (shrunk image, or a PDF under 1 MB) so the admin can look at it. Missing on demo seed docs. */
+  previewUrl?: string
 }
 
 export const DOC_KINDS: { id: DocKind; label: string; hint: string }[] = [

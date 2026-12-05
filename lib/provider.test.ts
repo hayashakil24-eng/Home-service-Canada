@@ -64,3 +64,23 @@ describe("payout settings", async () => {
     expect(validatePayout({ ...bank, type: "card", card: "4242 4242 4242 4241" }).card).toBeDefined()
   })
 })
+
+describe("document preview", async () => {
+  const { fitSize, dataUrlToObjectUrl } = await import("./doc-file")
+  it("shrinks big images to 1200px on the longest side", () => {
+    expect(fitSize(4000, 3000)).toEqual({ width: 1200, height: 900 })
+    expect(fitSize(1000, 3000)).toEqual({ width: 400, height: 1200 })
+  })
+  it("never makes small images bigger", () => {
+    expect(fitSize(800, 600)).toEqual({ width: 800, height: 600 })
+  })
+  it("turns a data URL into a blob URL with the right type", async () => {
+    const seen: Blob[] = []
+    const orig = URL.createObjectURL
+    URL.createObjectURL = (b: Blob) => (seen.push(b), "blob:x")
+    expect(dataUrlToObjectUrl("data:application/pdf;base64," + btoa("%PDF-1"))).toBe("blob:x")
+    URL.createObjectURL = orig
+    expect(seen[0].type).toBe("application/pdf")
+    expect(await seen[0].text()).toBe("%PDF-1")
+  })
+})

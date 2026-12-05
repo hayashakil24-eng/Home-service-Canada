@@ -13,7 +13,7 @@
 | 5 | Customer area: /jobs, /jobs/[id], /billing, /account, notifications | ✅ Done |
 | 6 | Provider dashboard: 5 sections + admin document review | ✅ Done (waiting for Haya's review) |
 | 6b | Admin dashboard: 9 sidebar pages (Overview, Disputes, Bookings, Payments, Providers, Documents, Users, Reviews, Settings) | ✅ Done (waiting for Haya's review) |
-| 7 | Polish + update spec.md (page sweep still needs Haya's OK to run) | ⏭ NEXT |
+| 7 | Polish + update spec.md. Done: spec.md, loading/error per route group, public site sweep. Next: customer → provider → admin sweep, tests (postal, auth store), journey screenshots | 🔄 In progress |
 
 ## Key decisions
 - Payment = option A: booking deposit = 1 hour of pro's rate (`depositFor()` in lib/hs-data.ts). It unlocks contact + sends job offer.
@@ -25,6 +25,7 @@
 - Milestone 5: customer pages share `components/account/account-shell.tsx` (login guard + tab links). Job status `on_the_way` added; change a status with `changeJobStatus()` in `lib/job-actions.ts` (also notifies the customer). Disputes live on the booking (`booking.dispute`). Addresses + notification prefs live on the `User` (`lib/auth.ts`). Invoice PDF: `lib/invoice.ts` (jspdf, loaded on click). The template demo clock is off (`DEMO_NOW = null` in lib/clock.ts) so "time ago" uses real dates.
 - Milestone 6: pro pages live in `components/provider/*`, guarded once in `app/(shell)/provider/layout.tsx` (`ProviderGate`, `useMe()`). Sidebar is per role (`navFor()` in config/nav.ts). Provider now has `services[]`, `photoName`, `documents[]`, `payoutMethod` (last 4 only), `payouts[]`. Availability grid saves `slots` per day (`openHours()` in lib/hs-data.ts). Earnings = completed jobs minus 10% `PLATFORM_FEE` (`earningsSummary()`). Admin "Documents" tab: `components/admin/doc-review.tsx`. Demo store is version 4 (old saved demo data resets once).
 - Gotcha: `AlertDialogAction` does not close the dialog by itself; control `open` when the action keeps the dialog mounted.
+- Documents: uploads now save a small `previewUrl` (image shrunk to 1200px JPEG, PDF only if ≤1 MB; `makeDocPreview()` in lib/doc-file.ts). Admin + pro open it in `components/hs/doc-viewer.tsx` (Approve/Reject inside). Seed docs have no file → "Sample document" card. Real version: private Supabase Storage bucket + signed URLs, admin only.
 - Not built yet (ideas): an "Add card" button on /billing (cards are added while booking for now).
 - Photos: drop files in public/images/ (names in docs/image-credits.md); Unsplash script download was blocked, Haya adds them by hand.
 
